@@ -1,15 +1,18 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.4**.
+Serveur web Checo pour Debian. Version **0.1.5**.
 
-## Nouveautés 0.1.4
+## Nouveautés 0.1.5
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
 - Administration : `status`, `start`, `stop`, `restart`, `logs`, `info`, `version`.
 - `checo update` récupère la branche `main` du dépôt GitHub, installe la version publiée et redémarre le service.
 - Sauvegarde locale de `/opt/checo` avant mise à jour et restauration en cas d'échec d'installation ou de démarrage.
-- Tableau de bord modernisé, plus lisible et responsive.
+- Tableau de bord avec navigation vers l'espace « Specialist AI ».
+- Logo SVG fourni utilisé dans l'en-tête et comme favicon.
+- Code frontend organisé dans `static/css/` et `static/js/`.
+- Installation de l'ensemble des ressources statiques (SVG, CSS, JavaScript).
 - Sélecteur de langue français / anglais, anglais par défaut.
-- Surveillance des ressources rafraîchie chaque seconde ; mesure CPU non bloquante.
+- Surveillance des ressources rafraîchie toutes les 10 secondes ; moyennes CPU, RAM et GPU affichées sur les graphiques.
 - URL du dépôt et branche configurables dans `/etc/checo/checo.conf`.
 
 ## Installation Debian 12/13
@@ -57,7 +60,7 @@ Avec VirtualBox en NAT, configurez une redirection TCP du port hôte 8765 vers l
 
 ## Mise à jour depuis une installation 0.1.1 existante
 
-Une fois les fichiers 0.1.4 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
+Une fois les fichiers 0.1.5 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
 
 ```bash
 git pull --ff-only
@@ -70,7 +73,7 @@ Cette étape installe la commande `checo`. Ensuite, les mises à jour suivantes 
 checo update
 ```
 
-Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.4, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
+Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.5, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
 
 ## Dépannage
 
@@ -109,12 +112,21 @@ rm -rf /opt/checo
 
 Les données de `/var/lib/checo` et la configuration `/etc/checo` sont conservées.
 
-Version : `0.1.4`
+Version : `0.1.5`
 
 
-## Version 0.1.4
+## Version 0.1.5
 
 - Replaced the header mark with a white, single-colour seated-cat silhouette.
 - Reduced system status polling to once every 10 seconds to limit monitoring overhead.
 - Added browser-side CPU and RAM usage history charts, retaining up to 10 minutes of samples.
 - Added a GPU usage history chart when GPU telemetry is available; virtualized or unsupported GPUs are clearly reported as unavailable.
+
+
+## Version 0.1.5
+
+- Uses the supplied Checo SVG logo in the dashboard and as the browser favicon.
+- Refines the dashboard layout and navigation.
+- Adds a dedicated Specialist AI placeholder page for future development.
+- Renames the main page to Dashboard / Tableau de bord.
+- Displays the average CPU, RAM and GPU usage across the samples currently held in the browser chart history.

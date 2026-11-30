@@ -17,7 +17,9 @@ install -d -o root -g "$APP" -m 0750 "$DIR" "$DIR/static"
 install -d -o "$APP" -g "$APP" -m 0750 "$DATA"
 install -m 0644 "$SRC/app.py" "$DIR/app.py"
 install -m 0644 "$SRC/requirements.txt" "$DIR/requirements.txt"
-install -m 0644 "$SRC/static/index.html" "$DIR/static/index.html"
+cp -a "$SRC/static/." "$DIR/static/"
+find "$DIR/static" -type d -exec chmod 0755 {} +
+find "$DIR/static" -type f -exec chmod 0644 {} +
 
 echo "[4/7] Dépendances Python"
 python3 -m venv "$DIR/venv"
@@ -69,6 +71,7 @@ systemctl enable checo
 systemctl restart checo
 
 echo
-echo "Checo Server 0.1.2 installé / mis à jour."
+VERSION="$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$SRC/app.py" | head -n1)"
+echo "Checo Server ${VERSION:-unknown} installé / mis à jour."
 echo "Commande disponible : checo help"
 echo "Accès : http://ADRESSE_IP_DU_SERVEUR:8765"
