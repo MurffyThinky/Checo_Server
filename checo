@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+CHECO_REPO_DEFAULT="https://github.com/MurffyThinky/Checo_Server.git"
+CONFIG_FILE="/etc/checo/checo.conf"
+APP_DIR="/opt/checo"
+
+if [[ -f "$CONFIG_FILE" ]]; then
+  # shellcheck disable=SC1090
+  source "$CONFIG_FILE"
+fi
+CHECO_REPO="${CHECO_REPO:-$CHECO_REPO_DEFAULT}"
+CHECO_BRANCH="${CHECO_BRANCH:-main}"
+
+as_root() {
+  if [[ $EUID -ne 0 ]]; then
+    if command -v sudo >/dev/null 2>&1; then
+      exec sudo -E "$0" "$@"
+    fi
+    echo "Cette commande nécessite root. Connectez-vous en root puis réessayez." >&2
+    exit 1
+  fi
+}
+
+get_version() {
+  if [[ -f "$APP_DIR/app.py" ]]; then
+    sed -n 's/^VERSION = "\(.*\)"/\1/p' "$APP_DIR/app.py" | head -n1
+  else
+    echo "inconnue"
+  fi
+}
+
+case "${1:-help}" in
+  update)
+    as_root "$@"
+    command -v git >/dev/null || { echo "Git est absent. Installez-le avec : apt install git"; exit 1; }
+    echo "Checo Server — mise à jour"
+    echo "Dépôt : $CHECO_REPO ($CHECO_BRANCH)"
+    CURRENT="$(get_version)"
+    TMP="$(mktemp -d /tmp/checo-update.XXXXXX)"
+    BACKUP="/var/backups/checo-$(date +%Y%m%d-%H%M%S)"
+    SUCCESS=0
+    cleanup() { rm -rf "$TMP"; }
+    trap cleanup EXIT
+    echo "[1/5] Vérification du dépôt GitHub..."
+    if ! git clone --quiet --depth 1 --branch "$CHECO_BRANCH" "$CHECO_REPO" "$TMP/source"; then
+      echo "Échec du téléchargement. Vérifiez le réseau, l'URL et la branche." >&2
+      exit 1
+    fi
+    if [[ ! -f "$TMP/source/install.sh" || ! -f "$TMP/source/app.py" ]]; then
+      echo "Le dépôt ne contient pas les fichiers Checo attendus." >&2
+      exit 1
+    fi
+    NEW="$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$TMP/source/app.py" | head -n1)"
+    if [[ -z "$NEW" ]]; then echo "Impossible de déterminer la version distante."; exit 1; fi
+    echo "Version installée : $CURRENT"
+    echo "Version distante  : $NEW"
+    if [[ "$CURRENT" == "$NEW" ]]; then
+      echo "Checo est déjà à jour."
+      exit 0
+    fi
+    echo "[2/5] Sauvegarde de l'installation actuelle..."
+    mkdir -p "$BACKUP"
+    cp -a "$APP_DIR" "$BACKUP/opt-checo"
+    [[ ! -f /usr/local/bin/checo ]] || cp -a /usr/local/bin/checo "$BACKUP/checo-command"
+    echo "[3/5] Installation de la nouvelle version..."
+    if bash "$TMP/source/install.sh"; then
+      SUCCESS=1
+    else
+      echo "Échec de l'installation. Restauration de la version précédente..."
+      rm -rf "$APP_DIR"
+      cp -a "$BACKUP/opt-checo" "$APP_DIR"
+      systemctl restart checo || true
+      echo "Restauration effectuée. Sauvegarde : $BACKUP"
+      exit 1
+    fi
+    echo "[4/5] Vérification du service..."
+    if ! systemctl is-active --quiet checo; then
+      echo "Le service ne répond pas. Restauration..."
+      rm -rf "$APP_DIR"
+      cp -a "$BACKUP/opt-checo" "$APP_DIR"
+      systemctl restart checo || true
+      echo "Restauration effectuée. Sauvegarde : $BACKUP"
+      exit 1
+    fi
+    echo "[5/5] Terminé."
+    echo "Mise à jour réussie : $CURRENT -> $NEW"
+    echo "Service : ACTIF"
+    echo "Interface : http://$(hostname -I 2>/dev/null | awk '{print $1}'):${CHECO_PORT:-8765}"
+    echo "Sauvegarde précédente : $BACKUP"
+    ;;
+  status)
+    systemctl status checo --no-pager
+    ;;
+  restart|start|stop)
+    as_root "$@"
+    systemctl "$1" checo
+    ;;
+  logs)
+    journalctl -u checo -f
+    ;;
+  info)
+    echo "Checo Server"
+    echo "Version       : $(get_version)"
+    echo "Service       : $(systemctl is-active checo 2>/dev/null || echo inconnu)"
+    echo "Démarrage auto: $(systemctl is-enabled checo 2>/dev/null || echo inconnu)"
+    echo "Adresse(s) IP : $(hostname -I 2>/dev/null || echo indisponible)"
+    echo "Port          : ${CHECO_PORT:-8765}"
+    ;;
+  version)
+    echo "Checo Server $(get_version)"
+    ;;
+  help|--help|-h)
+    cat <<'HELP'
+Checo Server — commandes disponibles
+
+  checo status    État détaillé du service
+  checo update    Mise à jour depuis GitHub
+  checo restart   Redémarrer Checo
+  checo start     Démarrer Checo
+  checo stop      Arrêter Checo
+  checo logs      Suivre les journaux en direct
+  checo info      Informations sur l'installation et le réseau
+  checo version   Version installée
+  checo help      Afficher cette aide
+HELP
+    ;;
+  *)
+    echo "Commande inconnue : $1"
+    echo "Utilisez : checo help"
+    exit 2
+    ;;
+esac

@@ -4,13 +4,42 @@ APP=checo; DIR=/opt/checo; DATA=/var/lib/checo
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [[ $EUID -eq 0 ]] || { echo "Lancez en root ou avec sudo."; exit 1; }
 command -v apt-get >/dev/null || { echo "Debian/apt requis."; exit 1; }
-echo "[1/6] Prérequis"; apt-get update; apt-get install -y python3 python3-venv python3-pip
-echo "[2/6] Utilisateur système"; id "$APP" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --create-home --shell /usr/sbin/nologin "$APP"
-echo "[3/6] Fichiers"; install -d -o root -g "$APP" -m 0750 "$DIR" "$DIR/static"; install -d -o "$APP" -g "$APP" -m 0750 "$DATA"
-install -m 0644 "$SRC/app.py" "$DIR/app.py"; install -m 0644 "$SRC/requirements.txt" "$DIR/requirements.txt"; install -m 0644 "$SRC/static/index.html" "$DIR/static/index.html"
-echo "[4/6] Dépendances Python"; python3 -m venv "$DIR/venv"; "$DIR/venv/bin/pip" install --upgrade pip; "$DIR/venv/bin/pip" install -r "$DIR/requirements.txt"
-touch "$DATA/installed"; chown "$APP:$APP" "$DATA/installed"; chmod 0640 "$DATA/installed"
-echo "[5/6] Service systemd"
+
+echo "[1/7] Prérequis"
+apt-get update
+apt-get install -y python3 python3-venv python3-pip git
+
+echo "[2/7] Utilisateur système"
+id "$APP" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --create-home --shell /usr/sbin/nologin "$APP"
+
+echo "[3/7] Dossiers et fichiers"
+install -d -o root -g "$APP" -m 0750 "$DIR" "$DIR/static"
+install -d -o "$APP" -g "$APP" -m 0750 "$DATA"
+install -m 0644 "$SRC/app.py" "$DIR/app.py"
+install -m 0644 "$SRC/requirements.txt" "$DIR/requirements.txt"
+install -m 0644 "$SRC/static/index.html" "$DIR/static/index.html"
+
+echo "[4/7] Dépendances Python"
+python3 -m venv "$DIR/venv"
+"$DIR/venv/bin/pip" install --disable-pip-version-check -r "$DIR/requirements.txt"
+
+touch "$DATA/installed"
+chown "$APP:$APP" "$DATA/installed"
+chmod 0640 "$DATA/installed"
+
+echo "[5/7] Configuration du dépôt et commande"
+install -d -m 0755 /etc/checo
+if [[ ! -f /etc/checo/checo.conf ]]; then
+  cat > /etc/checo/checo.conf <<'CONF'
+CHECO_REPO="https://github.com/MurffyThinky/Checo_Server.git"
+CHECO_BRANCH="main"
+CHECO_PORT="8765"
+CONF
+  chmod 0644 /etc/checo/checo.conf
+fi
+install -m 0755 "$SRC/checo" /usr/local/bin/checo
+
+echo "[6/7] Service systemd"
 cat > /etc/systemd/system/checo.service <<'UNIT'
 [Unit]
 Description=Checo Server
@@ -33,5 +62,13 @@ ReadWritePaths=/var/lib/checo
 [Install]
 WantedBy=multi-user.target
 UNIT
-echo "[6/6] Activation"; systemctl daemon-reload; systemctl enable checo; systemctl restart checo
-echo "Checo Server 0.1.1 installé / mis à jour. Accès : http://ADRESSE_IP:8765"
+
+echo "[7/7] Activation"
+systemctl daemon-reload
+systemctl enable checo
+systemctl restart checo
+
+echo
+echo "Checo Server 0.1.2 installé / mis à jour."
+echo "Commande disponible : checo help"
+echo "Accès : http://ADRESSE_IP_DU_SERVEUR:8765"

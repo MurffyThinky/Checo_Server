@@ -1,75 +1,109 @@
 # Checo Server
 
-Version 0.1.1 : serveur web FastAPI pour Debian avec état du service et détection dynamique des ressources matérielles utiles à l'IA.
+Serveur web Checo pour Debian. Version **0.1.2**.
 
-## Nouveautés 0.1.1
-- Séparation entre état de l'interface navigateur et accessibilité du backend/API.
-- Signalement de la perte de communication backend.
-- CPU : modèle, cœurs, fréquence, charge.
-- RAM : total, disponible, utilisé, charge.
-- GPU : NVIDIA via `nvidia-smi` (VRAM et utilisation) ; identification de secours via `lspci`.
-- Stockage racine : total, libre, utilisé, charge.
-- Système et architecture.
-- Actualisation automatique toutes les 10 secondes.
+## Nouveautés 0.1.2
+- Commande système `checo` utilisable depuis n'importe quel dossier SSH.
+- Administration : `status`, `start`, `stop`, `restart`, `logs`, `info`, `version`.
+- `checo update` récupère la branche `main` du dépôt GitHub, installe la version publiée et redémarre le service.
+- Sauvegarde locale de `/opt/checo` avant mise à jour et restauration en cas d'échec d'installation ou de démarrage.
+- URL du dépôt et branche configurables dans `/etc/checo/checo.conf`.
 
 ## Installation Debian 12/13
 
-Ces commandes supposent une session root (prompt `root@...#`). Avec un compte standard, utilisez `sudo` pour les commandes administrateur.
+Connectez-vous en root (le prompt ressemble à `root@checo-server:~#`) ou utilisez `sudo` depuis un compte autorisé.
 
 ```bash
 apt update
 apt install -y git
-git clone https://github.com/UTILISATEUR/checo-server.git
-cd checo-server
+git clone https://github.com/MurffyThinky/Checo_Server.git
+cd Checo_Server
 chmod +x install.sh
 ./install.sh
 ```
 
-Le script installe Python, crée l'utilisateur système `checo`, installe les fichiers dans `/opt/checo` et configure le service systemd. Celui-ci est activé au démarrage et reste actif après fermeture de SSH.
+L'installation configure le service systemd `checo`, activé au démarrage, ainsi que la commande `/usr/local/bin/checo`.
 
-## Accès
-Sur Debian : `hostname -I`
-Depuis un autre appareil du réseau : `http://ADRESSE_IP:8765`.
+## Commandes SSH
 
-Avec VirtualBox en NAT, créer une règle TCP du port hôte 8765 vers le port invité 8765, puis ouvrir `http://127.0.0.1:8765` sur le PC hôte.
-
-## Contrôle
 ```bash
-systemctl status checo
-journalctl -u checo -f
-```
-Tester l'API :
-```bash
-python3 -c "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8765/api/health').read().decode())"
+checo help
+checo status
+checo info
+checo version
+checo logs
+checo restart
+checo stop
+checo start
+checo update
 ```
 
-## Mise à jour
-Depuis le dossier cloné :
+`checo update` télécharge la dernière version de la branche `main`. Il faut donc publier les changements sur GitHub avant de lancer la commande. L'opération nécessite les droits administrateur ; sur une installation sans `sudo`, exécutez-la depuis une session root.
+
+## Accès web
+
+Sur le serveur, obtenez son adresse avec :
+
+```bash
+hostname -I
+```
+
+Depuis un appareil du réseau : `http://ADRESSE_IP:8765`.
+
+Avec VirtualBox en NAT, configurez une redirection TCP du port hôte 8765 vers le port invité 8765, puis ouvrez `http://127.0.0.1:8765` depuis le PC hôte.
+
+## Mise à jour depuis une installation 0.1.1 existante
+
+Une fois les fichiers 0.1.2 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
+
 ```bash
 git pull --ff-only
 ./install.sh
 ```
-Ou :
+
+Cette étape installe la commande `checo`. Ensuite, les mises à jour suivantes se feront avec :
+
 ```bash
-chmod +x update.sh
-./update.sh
+checo update
 ```
-En root, ne mettez pas `sudo`. Le script réinstalle les fichiers, les dépendances et redémarre le service. Conservez les futures données persistantes dans `/var/lib/checo`.
 
-## Limites de détection
-Les données CPU/RAM/disque sont lues depuis Debian via `psutil`. Les informations GPU NVIDIA détaillées nécessitent les pilotes NVIDIA et `nvidia-smi` accessibles depuis Debian. En secours, `lspci` peut identifier un contrôleur graphique, sans garantir l'accès à la VRAM ou à la charge GPU. Une VM peut masquer le GPU physique et ne présenter qu'un adaptateur virtuel. Les données affichées décrivent ce que Debian voit, pas nécessairement tout le matériel physique de l'hôte. Cette version ne teste pas encore CUDA, les capacités de calcul ou la compatibilité effective d'un modèle.
+Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.2, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
 
-## Sécurité
-Pas encore d'authentification ni de HTTPS. Ne publiez pas le port 8765 sur Internet. Utilisez un réseau de confiance ou un VPN / reverse proxy HTTPS authentifié.
+## Dépannage
+
+```bash
+systemctl status checo
+journalctl -u checo -n 100 --no-pager
+checo logs
+```
+
+## Configuration
+
+Fichier : `/etc/checo/checo.conf`
+
+```bash
+CHECO_REPO="https://github.com/MurffyThinky/Checo_Server.git"
+CHECO_BRANCH="main"
+CHECO_PORT="8765"
+```
+
+La commande de mise à jour suit la branche configurée. L'interface écoute actuellement sur le port 8765 ; changer `CHECO_PORT` nécessite aussi d'adapter le service systemd et les règles réseau.
+
+## Limites et sécurité
+- La détection CPU/RAM/disque utilise `psutil`.
+- GPU NVIDIA détaillé nécessite que `nvidia-smi` soit accessible depuis Debian. VirtualBox peut ne pas exposer le GPU physique.
+- Pas encore d'authentification ni de HTTPS : ne publiez pas directement le port 8765 sur Internet.
+- La restauration automatique couvre les fichiers applicatifs et le redémarrage du service ; elle ne constitue pas encore une sauvegarde transactionnelle de la base système ou des dépendances Python.
 
 ## Désinstallation
-En root :
+
 ```bash
-./uninstall.sh
+systemctl disable --now checo
+rm -f /etc/systemd/system/checo.service /usr/local/bin/checo
+systemctl daemon-reload
+rm -rf /opt/checo
 ```
-Le service et `/opt/checo` sont supprimés. `/var/lib/checo` est conservé.
 
-## Fichiers
-`app.py`, `static/index.html`, `requirements.txt`, `install.sh`, `update.sh`, `uninstall.sh`.
+Les données de `/var/lib/checo` et la configuration `/etc/checo` sont conservées.
 
-Version : `0.1.1`
+Version : `0.1.2`
