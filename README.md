@@ -1,131 +1,75 @@
 # Checo Server
 
-Prototype initial de Checo Server : une interface web grise et minimaliste, servie par une application Python/FastAPI. Cette première version sert uniquement à vérifier que l'installation, le service et l'accès réseau fonctionnent.
+Version 0.1.1 : serveur web FastAPI pour Debian avec état du service et détection dynamique des ressources matérielles utiles à l'IA.
 
-## Fonctionnalités actuelles
+## Nouveautés 0.1.1
+- Séparation entre état de l'interface navigateur et accessibilité du backend/API.
+- Signalement de la perte de communication backend.
+- CPU : modèle, cœurs, fréquence, charge.
+- RAM : total, disponible, utilisé, charge.
+- GPU : NVIDIA via `nvidia-smi` (VRAM et utilisation) ; identification de secours via `lspci`.
+- Stockage racine : total, libre, utilisé, charge.
+- Système et architecture.
+- Actualisation automatique toutes les 10 secondes.
 
-- Interface web accessible depuis un navigateur.
-- Indicateurs : connexion navigateur, installation, service Checo et réseau.
-- Affichage de la version, du port, des adresses IP détectées et du temps de fonctionnement de la machine.
-- Actualisation automatique des états toutes les 10 secondes.
-- Service `systemd` activé au démarrage de Debian.
+## Installation Debian 12/13
 
-## Prérequis
-
-- Debian 12 ou Debian 13 (architecture x86-64 ou ARM64).
-- Accès administrateur (`sudo`).
-- Connexion Internet lors de l'installation pour télécharger Python et les dépendances.
-- Git installé.
-
-## Installation sur Debian
-
-### 1. Installer Git
+Ces commandes supposent une session root (prompt `root@...#`). Avec un compte standard, utilisez `sudo` pour les commandes administrateur.
 
 ```bash
-sudo apt update
-sudo apt install -y git
-```
-
-### 2. Télécharger le dépôt
-
-Remplacez `UTILISATEUR` par le nom du compte GitHub ou l'organisation qui héberge le dépôt.
-
-```bash
+apt update
+apt install -y git
 git clone https://github.com/UTILISATEUR/checo-server.git
 cd checo-server
+chmod +x install.sh
+./install.sh
 ```
 
-### 3. Installer Checo
+Le script installe Python, crée l'utilisateur système `checo`, installe les fichiers dans `/opt/checo` et configure le service systemd. Celui-ci est activé au démarrage et reste actif après fermeture de SSH.
 
+## Accès
+Sur Debian : `hostname -I`
+Depuis un autre appareil du réseau : `http://ADRESSE_IP:8765`.
+
+Avec VirtualBox en NAT, créer une règle TCP du port hôte 8765 vers le port invité 8765, puis ouvrir `http://127.0.0.1:8765` sur le PC hôte.
+
+## Contrôle
 ```bash
-sudo chmod +x install.sh
-sudo ./install.sh
+systemctl status checo
+journalctl -u checo -f
 ```
-
-Le script installe les dépendances, crée l'utilisateur système `checo`, installe l'application dans `/opt/checo`, puis configure et démarre le service `checo`.
-
-Le service est activé automatiquement au démarrage de Debian. Il reste donc disponible après fermeture de la session SSH ou redémarrage de la machine.
-
-### 4. Accéder à l'interface
-
-Sur le serveur, récupérer l'adresse IP :
-
+Tester l'API :
 ```bash
-hostname -I
+python3 -c "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8765/api/health').read().decode())"
 ```
 
-Depuis un autre ordinateur du même réseau, ouvrir :
-
-```text
-http://ADRESSE_IP_DU_SERVEUR:8765
-```
-
-Exemple : `http://192.168.1.50:8765`
-
-Si un pare-feu est actif, autorisez le port TCP 8765 uniquement depuis le réseau local. Exemple avec UFW (à adapter à votre sous-réseau) :
-
-```bash
-sudo ufw allow from 192.168.1.0/24 to any port 8765 proto tcp
-```
-
-## Vérifier le service
-
-```bash
-sudo systemctl status checo
-```
-
-Suivre les journaux en direct :
-
-```bash
-sudo journalctl -u checo -f
-```
-
-Vérifier l'API :
-
-```bash
-curl http://127.0.0.1:8765/api/health
-```
-
-## Mettre à jour Checo
-
+## Mise à jour
 Depuis le dossier cloné :
-
 ```bash
 git pull --ff-only
-sudo ./install.sh
+./install.sh
 ```
-
-Le script réinstalle les fichiers et redémarre le service. Les données persistantes futures devront être conservées dans `/var/lib/checo`, qui n'est pas remplacé lors d'une mise à jour.
-
-## Désinstaller
-
-Depuis le dossier du dépôt :
-
+Ou :
 ```bash
-sudo chmod +x uninstall.sh
-sudo ./uninstall.sh
+chmod +x update.sh
+./update.sh
 ```
+En root, ne mettez pas `sudo`. Le script réinstalle les fichiers, les dépendances et redémarre le service. Conservez les futures données persistantes dans `/var/lib/checo`.
 
-La désinstallation retire le service et les fichiers de l'application. Le dossier `/var/lib/checo` est conservé.
+## Limites de détection
+Les données CPU/RAM/disque sont lues depuis Debian via `psutil`. Les informations GPU NVIDIA détaillées nécessitent les pilotes NVIDIA et `nvidia-smi` accessibles depuis Debian. En secours, `lspci` peut identifier un contrôleur graphique, sans garantir l'accès à la VRAM ou à la charge GPU. Une VM peut masquer le GPU physique et ne présenter qu'un adaptateur virtuel. Les données affichées décrivent ce que Debian voit, pas nécessairement tout le matériel physique de l'hôte. Cette version ne teste pas encore CUDA, les capacités de calcul ou la compatibilité effective d'un modèle.
 
-## Réseau et sécurité
+## Sécurité
+Pas encore d'authentification ni de HTTPS. Ne publiez pas le port 8765 sur Internet. Utilisez un réseau de confiance ou un VPN / reverse proxy HTTPS authentifié.
 
-Par défaut, Checo écoute sur `0.0.0.0:8765` pour être accessible depuis les autres appareils du réseau. **Cette première version ne possède pas encore d'authentification ni de chiffrement HTTPS.** Ne publiez pas directement le port 8765 sur Internet. Utilisez-le uniquement sur un réseau de confiance, ou placez-le derrière un VPN / reverse proxy HTTPS avec authentification avant tout accès distant.
-
-## Structure
-
-```text
-checo-server/
-├── app.py
-├── static/
-│   └── index.html
-├── requirements.txt
-├── install.sh
-├── update.sh
-├── uninstall.sh
-└── README.md
+## Désinstallation
+En root :
+```bash
+./uninstall.sh
 ```
+Le service et `/opt/checo` sont supprimés. `/var/lib/checo` est conservé.
 
-## Licence
+## Fichiers
+`app.py`, `static/index.html`, `requirements.txt`, `install.sh`, `update.sh`, `uninstall.sh`.
 
-À définir avant publication publique du dépôt.
+Version : `0.1.1`

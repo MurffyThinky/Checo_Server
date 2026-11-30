@@ -1,107 +1,48 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#202124">
-  <title>Checo Server</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #202124; color: #e8e8e8; }
-    header { height: 62px; display: flex; align-items: center; padding: 0 25px; border-bottom: 1px solid #383a3d; background: #242629; }
-    .brand { font-size: 17px; font-weight: 650; letter-spacing: .2px; }
-    .brand span { color: #888b91; font-weight: 400; margin-left: 7px; font-size: 12px; }
-    main { max-width: 1050px; margin: 0 auto; padding: 42px 25px; }
-    .heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
-    h1 { margin: 0; font-size: 22px; font-weight: 560; }
-    .muted { color: #92959b; font-size: 13px; }
-    .panel { border: 1px solid #3b3d41; background: #25272a; border-radius: 9px; padding: 21px; }
-    .panel-title { color: #aeb1b7; font-size: 12px; text-transform: uppercase; letter-spacing: .09em; margin: 0 0 18px; }
-    .statuses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .status { background: #2b2d31; border: 1px solid #3b3d41; border-radius: 7px; padding: 14px; min-height: 82px; }
-    .status-label { color: #a7aab0; font-size: 12px; margin-bottom: 10px; }
-    .status-value { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #777; flex: 0 0 auto; }
-    .ok .dot { background: #70bd8b; }
-    .bad .dot { background: #d47777; }
-    .details { margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .detail { padding: 13px 0; border-bottom: 1px solid #383a3d; display: flex; justify-content: space-between; gap: 18px; font-size: 13px; }
-    .detail span:first-child { color: #999da4; }
-    .detail span:last-child { text-align: right; overflow-wrap: anywhere; }
-    footer { margin-top: 22px; color: #777b82; font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
-    @media (max-width: 720px) { .statuses { grid-template-columns: repeat(2, 1fr); } .details { grid-template-columns: 1fr; } main { padding-top: 28px; } }
-    @media (max-width: 420px) { .statuses { grid-template-columns: 1fr; } .heading { align-items: flex-start; flex-direction: column; } }
-  </style>
-</head>
-<body>
-  <header><div class="brand">CHECO <span>SERVER</span></div></header>
-  <main>
-    <div class="heading">
-      <div>
-        <h1>Bienvenue sur Checo</h1>
-        <div class="muted" style="margin-top:7px">Instance serveur · Tableau de contrôle minimal</div>
-      </div>
-      <div class="muted" id="updated">Vérification en cours…</div>
-    </div>
-
-    <section class="panel">
-      <p class="panel-title">État du système</p>
-      <div class="statuses">
-        <div class="status" id="connection"><div class="status-label">Connexion navigateur</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
-        <div class="status" id="installation"><div class="status-label">Installation</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
-        <div class="status" id="service"><div class="status-label">Service Checo</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
-        <div class="status" id="network"><div class="status-label">Réseau</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
-      </div>
-      <div class="details">
-        <div>
-          <div class="detail"><span>Version</span><span id="version">—</span></div>
-          <div class="detail"><span>Port d'écoute</span><span id="port">—</span></div>
-        </div>
-        <div>
-          <div class="detail"><span>Adresse(s) IP détectée(s)</span><span id="addresses">—</span></div>
-          <div class="detail"><span>Temps de fonctionnement machine</span><span id="uptime">—</span></div>
-        </div>
-      </div>
-    </section>
-    <footer><span>Checo Server · Prototype 0.1.0</span><span>Actualisation automatique · 10 s</span></footer>
-  </main>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checo Server</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#202124;color:#e8e8e8}
+header{height:62px;padding:0 25px;display:flex;align-items:center;background:#242629;border-bottom:1px solid #383a3d}.brand{font-weight:650}.brand small{color:#888b91;font-weight:400;margin-left:7px}
+main{max-width:1050px;margin:auto;padding:36px 25px 55px}.heading{display:flex;justify-content:space-between;gap:15px;margin-bottom:24px}h1{font-size:22px;font-weight:560;margin:0}h2{font-size:13px;margin:0 0 13px}.muted{color:#92959b;font-size:12px}
+.panel{border:1px solid #3b3d41;background:#25272a;border-radius:9px;padding:19px;margin-bottom:14px}.panel-title{color:#aeb1b7;font-size:11px;text-transform:uppercase;letter-spacing:.09em;margin:0 0 15px}
+.statuses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.status,.hardware{background:#2b2d31;border:1px solid #3b3d41;border-radius:7px;padding:13px;min-width:0}.status{min-height:74px}.status-label{color:#a7aab0;font-size:11px;margin-bottom:9px}.status-value{display:flex;align-items:center;gap:8px;font-size:13px}.dot{width:7px;height:7px;border-radius:50%;background:#777}.ok .dot{background:#70bd8b}.bad .dot{background:#d47777}.warn .dot{background:#d5ad68}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.detail,.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #383a3d;padding:10px 0;font-size:12px}.detail span:first-child,.metric span{color:#999da4}.detail span:last-child,.metric strong{text-align:right;overflow-wrap:anywhere}.hardware-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hardware{padding:15px}.hardware h2{margin-bottom:13px}.hardware-name{font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin-bottom:10px}.metric{border:0;padding:5px 0;font-size:11px}.metric strong{color:#e2e3e5;font-weight:550}.bar{height:5px;background:#414349;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#9297a1;width:0}.empty{font-size:12px;color:#a7aab0;line-height:1.5}
+footer{display:flex;justify-content:space-between;margin-top:18px;color:#777b82;font-size:11px}
+@media(max-width:700px){.statuses{grid-template-columns:repeat(2,1fr)}.hardware-grid,.details{grid-template-columns:1fr}}@media(max-width:420px){.statuses{grid-template-columns:1fr}.heading{flex-direction:column}}
+</style></head><body>
+<header><div class="brand">CHECO <small>SERVER</small></div></header><main>
+<div class="heading"><div><h1>Bienvenue sur Checo</h1><div class="muted" style="margin-top:7px">Instance serveur · Tableau de contrôle</div></div><div class="muted" id="updated">Connexion au serveur…</div></div>
+<section class="panel"><p class="panel-title">État du système</p><div class="statuses">
+<div class="status ok" id="interface"><div class="status-label">Interface navigateur</div><div class="status-value"><i class="dot"></i><b>Chargée</b></div></div>
+<div class="status warn" id="backend"><div class="status-label">Backend / API</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
+<div class="status warn" id="installation"><div class="status-label">Installation</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
+<div class="status warn" id="network"><div class="status-label">Réseau serveur</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div></div>
+<div class="details"><div><div class="detail"><span>Version</span><span id="version">—</span></div><div class="detail"><span>Port d'écoute</span><span id="port">—</span></div></div>
+<div><div class="detail"><span>Adresse(s) IP détectée(s)</span><span id="addresses">—</span></div><div class="detail"><span>Temps de fonctionnement machine</span><span id="uptime">—</span></div></div></div></section>
+<section class="panel"><p class="panel-title">Matériel et ressources disponibles pour l'IA</p><div class="hardware-grid">
+<div class="hardware"><h2>Processeur (CPU)</h2><div class="hardware-name" id="cpu-name">Détection…</div><div class="metric"><span>Cœurs physiques / logiques</span><strong id="cpu-cores">—</strong></div><div class="metric"><span>Fréquence actuelle</span><strong id="cpu-frequency">—</strong></div><div class="metric"><span>Utilisation</span><strong id="cpu-usage">—</strong></div><div class="bar"><i id="cpu-bar"></i></div></div>
+<div class="hardware"><h2>Mémoire vive (RAM)</h2><div class="hardware-name" id="ram-total">Détection…</div><div class="metric"><span>Disponible</span><strong id="ram-available">—</strong></div><div class="metric"><span>Utilisée</span><strong id="ram-used">—</strong></div><div class="metric"><span>Utilisation</span><strong id="ram-usage">—</strong></div><div class="bar"><i id="ram-bar"></i></div></div>
+<div class="hardware"><h2>Carte graphique (GPU)</h2><div id="gpu-list" class="empty">Détection…</div></div>
+<div class="hardware"><h2>Stockage</h2><div class="hardware-name" id="disk-total">Détection…</div><div class="metric"><span>Espace libre</span><strong id="disk-free">—</strong></div><div class="metric"><span>Espace utilisé</span><strong id="disk-used">—</strong></div><div class="metric"><span>Utilisation</span><strong id="disk-usage">—</strong></div><div class="bar"><i id="disk-bar"></i></div></div></div>
+<div class="details"><div class="detail"><span>Système</span><span id="os">—</span></div><div class="detail"><span>Architecture</span><span id="architecture">—</span></div></div>
+<div class="muted" style="margin-top:12px">Données détectées sur Debian · Actualisation automatique toutes les 10 secondes.</div></section>
+<footer><span>Checo Server · Prototype 0.1.1</span><span>Surveillance automatique · 10 s</span></footer></main>
 <script>
-  function setStatus(id, good, text) {
-    const el = document.getElementById(id);
-    el.className = "status " + (good ? "ok" : "bad");
-    el.querySelector("b").textContent = text;
-  }
-  function duration(seconds) {
-    if (seconds == null) return "Indisponible";
-    const days = Math.floor(seconds / 86400);
-    const hours = Math.floor((seconds % 86400) / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    return `${days} j ${hours} h ${minutes} min`;
-  }
-  async function refresh() {
-    setStatus("connection", true, "Connecté");
-    try {
-      const response = await fetch("/api/status", { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
-      setStatus("installation", data.installation, data.installation ? "Installé" : "Marqueur absent");
-      setStatus("service", true, "Actif");
-      const hasNetwork = data.network_addresses && data.network_addresses.length > 0;
-      setStatus("network", hasNetwork, hasNetwork ? "Disponible" : "À vérifier");
-      document.getElementById("version").textContent = data.version;
-      document.getElementById("port").textContent = data.port;
-      document.getElementById("addresses").textContent = hasNetwork ? data.network_addresses.join(", ") : "Aucune IP détectée";
-      document.getElementById("uptime").textContent = duration(data.uptime_seconds);
-      document.getElementById("updated").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR");
-    } catch (error) {
-      setStatus("service", false, "Injoignable");
-      setStatus("network", false, "Erreur de communication");
-      document.getElementById("updated").textContent = "Dernière vérification en échec";
-    }
-  }
-  refresh();
-  setInterval(refresh, 10000);
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+function state(id,cls,text){const e=$(id);e.className="status "+cls;e.querySelector("b").textContent=text}
+function bytes(n){if(n==null)return"Indisponible";let u=["o","Ko","Mo","Go","To"],i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]}
+function dur(s){if(s==null)return"Indisponible";return `${Math.floor(s/86400)} j ${Math.floor(s%86400/3600)} h ${Math.floor(s%3600/60)} min`}
+function val(id,v){$(id).textContent=v}
+function bar(id,v){$(id).style.width=Math.max(0,Math.min(100,Number(v)||0))+"%"}
+async function refresh(){try{const r=await fetch("/api/status",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();
+state("backend","ok","Accessible");state("installation",d.installation?"ok":"bad",d.installation?"Installé":"Marqueur absent");
+const net=d.network_addresses?.length>0;state("network",net?"ok":"warn",net?"Disponible":"À vérifier");
+val("version",d.version);val("port",d.port);val("addresses",net?d.network_addresses.join(", "):"Aucune IP détectée");val("uptime",dur(d.uptime_seconds));val("os",d.platform);val("architecture",d.architecture);
+const c=d.cpu||{};val("cpu-name",c.model||"Modèle non identifié");val("cpu-cores",`${c.physical_cores??"—"} / ${c.logical_cores??"—"}`);val("cpu-frequency",c.frequency_mhz==null?"Indisponible":c.frequency_mhz+" MHz");val("cpu-usage",(c.usage_percent??0)+"%");bar("cpu-bar",c.usage_percent);
+const m=d.memory||{};val("ram-total",bytes(m.total_bytes));val("ram-available",bytes(m.available_bytes));val("ram-used",bytes(m.used_bytes));val("ram-usage",(m.usage_percent??0)+"%");bar("ram-bar",m.usage_percent);
+const gpu=d.gpus||[];const list=$("gpu-list");list.replaceChildren();if(!gpu.length){list.textContent="Aucun GPU dédié détecté ou informations indisponibles. Une VM peut ne pas exposer le GPU physique à Debian.";list.className="empty"}else{gpu.forEach(g=>{const box=document.createElement("div");box.className="hardware-name";const name=document.createElement("div");name.textContent=g.name;box.append(name);const info=document.createElement("div");info.className="muted";info.textContent=g.vram_total_mb==null?`VRAM / charge indisponibles · ${g.source}`:`${g.vendor} · VRAM ${g.vram_used_mb} / ${g.vram_total_mb} Mo · GPU ${g.usage_percent}%`;box.append(info);list.append(box)})}
+const s=d.storage||{};val("disk-total",bytes(s.total_bytes));val("disk-free",bytes(s.free_bytes));val("disk-used",bytes(s.used_bytes));val("disk-usage",(s.usage_percent??0)+"%");bar("disk-bar",s.usage_percent);
+$("updated").textContent="Mis à jour à "+new Date().toLocaleTimeString("fr-FR");
+}catch(e){state("backend","bad","Inaccessible");state("installation","warn","Non vérifiable");state("network","bad","Communication perdue");$("updated").textContent="Backend indisponible · "+new Date().toLocaleTimeString("fr-FR")}}
+refresh();setInterval(refresh,10000);
+</script></body></html>
