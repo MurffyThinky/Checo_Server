@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).resolve().parent
 MARKER = Path(os.getenv("CHECO_INSTALL_MARKER", "/var/lib/checo/installed"))
-VERSION = "0.1.7"
+VERSION = "0.1.8"
 app = FastAPI(title="Checo Server", version=VERSION)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
@@ -20,6 +20,7 @@ DATA_DIR = Path(os.getenv("CHECO_DATA_DIR", "/var/lib/checo"))
 OLLAMA_STATE_FILE = DATA_DIR / "ollama-install.json"
 BASE_MODEL_FILE = DATA_DIR / "base-model.json"
 PULL_STATE_FILE = DATA_DIR / "model-pull.json"
+OLLAMA_DISABLED_FILE = DATA_DIR / "ollama-disabled-by-user"
 OLLAMA_URL = "http://127.0.0.1:11434"
 OLLAMA_MANAGER = "/usr/local/lib/checo/ollama-manager"
 
@@ -83,7 +84,7 @@ def _ollama_install_running():
 
 def _ensure_ollama_installation():
     """Start the one-shot privileged installer automatically when Ollama is absent."""
-    if _ollama_installed() or _ollama_install_running():
+    if OLLAMA_DISABLED_FILE.exists() or _ollama_installed() or _ollama_install_running():
         return
     if not Path(OLLAMA_MANAGER).is_file():
         return
@@ -231,6 +232,7 @@ async def ollama_status():
     tags = _ollama_tags()
     selected = _read_json(BASE_MODEL_FILE, {}).get("model")
     install_state = _read_json(OLLAMA_STATE_FILE, {})
+    disabled_by_user = OLLAMA_DISABLED_FILE.exists()
     if _ollama_installed():
         install_state = {"status": "installed"}
     elif _ollama_install_running():
@@ -247,7 +249,8 @@ async def ollama_status():
     return {"installed": _ollama_installed(), "running": tags is not None,
             "service_active": _ollama_service_active(), "version": install_state.get("version"),
             "installation": install_state, "models": models, "selected_model": selected if selected_installed else None,
-            "selected_model_installed": selected_installed, "pull": pull_state}
+            "selected_model_installed": selected_installed, "pull": pull_state,
+            "disabled_by_user": disabled_by_user}
 
 @app.get("/api/ollama/catalog")
 async def ollama_catalog():
@@ -256,6 +259,10 @@ async def ollama_catalog():
 
 @app.post("/api/ollama/install")
 async def install_ollama():
+    try:
+        OLLAMA_DISABLED_FILE.unlink(missing_ok=True)
+    except OSError as exc:
+        return {"ok": False, "error": f"Could not update Ollama installation preference: {exc}"}
     if _ollama_installed():
         return {"ok": True, "already_installed": True, "message": "Ollama is already installed."}
     if not Path(OLLAMA_MANAGER).is_file():
@@ -313,6 +320,64 @@ async def select_base_model(payload: dict):
         return {"ok": False, "error": "Download this model before selecting it."}
     _write_json(BASE_MODEL_FILE, {"model": model, "selected_at": int(time.time())})
     return {"ok": True, "selected_model": model}
+
+
+
+@app.post("/api/ollama/delete")
+async def delete_ollama_model(payload: dict):
+    """Delete one supported local model through Ollama's own API."""
+    model = payload.get("model")
+    if model not in MODEL_NAMES:
+        return {"ok": False, "error": "Model is not in the supported catalogue."}
+    tags = _ollama_tags()
+    if tags is None:
+        return {"ok": False, "error": "Ollama API is not reachable."}
+    pull_state = _read_json(PULL_STATE_FILE, {})
+    if pull_state.get("running"):
+        return {"ok": False, "error": "Wait for the current model download to finish before deleting a model."}
+    installed = {item.get("name") for item in tags}
+    if model not in installed:
+        return {"ok": False, "error": "This model is not installed."}
+    body = json.dumps({"model": model}).encode("utf-8")
+    request = urllib.request.Request(
+        f"{OLLAMA_URL}/api/delete", data=body,
+        headers={"Content-Type": "application/json"}, method="DELETE"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60):
+            pass
+    except (OSError, urllib.error.URLError, TimeoutError) as exc:
+        return {"ok": False, "error": f"Could not delete model: {exc}"}
+    if _read_json(BASE_MODEL_FILE, {}).get("model") == model:
+        _write_json(BASE_MODEL_FILE, {})
+    return {"ok": True, "deleted_model": model}
+
+
+@app.post("/api/ollama/uninstall")
+async def uninstall_ollama(payload: dict):
+    """Remove Ollama itself; require an explicit confirmation from the UI."""
+    if payload.get("confirm") is not True:
+        return {"ok": False, "error": "Explicit confirmation is required."}
+    if _read_json(PULL_STATE_FILE, {}).get("running"):
+        return {"ok": False, "error": "Wait for the current model download to finish before uninstalling Ollama."}
+    if not _ollama_installed():
+        return {"ok": True, "already_uninstalled": True}
+    if not Path(OLLAMA_MANAGER).is_file():
+        return {"ok": False, "error": "Ollama management helper is missing. Update or reinstall Checo."}
+    try:
+        result = subprocess.run(
+            ["sudo", "-n", OLLAMA_MANAGER, "uninstall"],
+            capture_output=True, text=True, timeout=60, check=False
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout or "Ollama uninstallation failed.").strip()
+            return {"ok": False, "error": detail}
+        _write_json(BASE_MODEL_FILE, {})
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        OLLAMA_DISABLED_FILE.write_text("disabled by user\\n", encoding="utf-8")
+        return {"ok": True, "message": "Ollama has been uninstalled. Model data files, if any, were preserved."}
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"ok": False, "error": str(exc)}
 
 @app.get("/api/specialist/access")
 async def specialist_access():

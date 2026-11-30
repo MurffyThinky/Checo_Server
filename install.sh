@@ -26,7 +26,7 @@ install -d -o root -g root -m 0755 /usr/local/lib/checo
 install -o root -g root -m 0755 "$SRC/scripts/ollama-manager" /usr/local/lib/checo/ollama-manager
 install -o root -g root -m 0755 "$SRC/scripts/ollama-install-worker" /usr/local/lib/checo/ollama-install-worker
 cat > /etc/sudoers.d/checo-ollama <<'SUDOERS'
-checo ALL=(root) NOPASSWD: /usr/local/lib/checo/ollama-manager install, /usr/local/lib/checo/ollama-manager start
+checo ALL=(root) NOPASSWD: /usr/local/lib/checo/ollama-manager install, /usr/local/lib/checo/ollama-manager start, /usr/local/lib/checo/ollama-manager uninstall
 SUDOERS
 chmod 0440 /etc/sudoers.d/checo-ollama
 visudo -cf /etc/sudoers.d/checo-ollama

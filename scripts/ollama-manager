@@ -18,6 +18,24 @@ case "$ACTION" in
     command -v ollama >/dev/null 2>&1 || { echo "Ollama is not installed."; exit 1; }
     systemctl enable --now ollama
     ;;
+  uninstall)
+    if ! command -v ollama >/dev/null 2>&1 && [[ ! -f /etc/systemd/system/ollama.service ]]; then
+      echo "Ollama is already uninstalled."
+      exit 0
+    fi
+    systemctl disable --now ollama 2>/dev/null || true
+    rm -f /etc/systemd/system/ollama.service /usr/lib/systemd/system/ollama.service /lib/systemd/system/ollama.service
+    systemctl daemon-reload
+    systemctl reset-failed ollama 2>/dev/null || true
+    OLLAMA_BIN="$(command -v ollama || true)"
+    if [[ -n "$OLLAMA_BIN" && "$OLLAMA_BIN" == /usr/local/bin/ollama ]]; then
+      rm -f "$OLLAMA_BIN"
+    fi
+    # Keep model files on disk: deleting Ollama must not silently erase large user downloads.
+    if id ollama >/dev/null 2>&1; then userdel ollama 2>/dev/null || true; fi
+    if getent group ollama >/dev/null 2>&1; then groupdel ollama 2>/dev/null || true; fi
+    echo "Ollama service and executable removed. Downloaded model data was preserved."
+    ;;
   *)
     echo "Unsupported action." >&2
     exit 2

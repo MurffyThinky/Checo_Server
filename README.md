@@ -1,6 +1,6 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.7**.
+Serveur web Checo pour Debian. Version **0.1.8**.
 
 ## Nouveautés 0.1.7
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
@@ -166,3 +166,27 @@ Model recommendations are estimates, not performance guarantees. Actual memory u
 - A downloaded model can be selected, replaced, or deselected at any time.
 - The recommended model is automatically selected after its download if no other base model is currently selected.
 - Download progress disappears when the transfer finishes; the model card switches to its downloaded/selection state.
+
+
+## Nouveautés 0.1.8 — Désinstallation des modèles et d'Ollama
+
+- Chaque modèle Qwen3 téléchargé possède maintenant une action **Uninstall / Désinstaller**.
+- La suppression d'un modèle demande une confirmation explicite.
+- Si le modèle supprimé était le modèle de base sélectionné, Checo efface automatiquement cette sélection et verrouille à nouveau l'accès à Specialist AI.
+- Le téléchargement en cours bloque la suppression d'un modèle afin d'éviter une opération concurrente.
+- Un bouton permet de désinstaller Ollama depuis le tableau de bord, avec confirmation explicite.
+- La désinstallation d'Ollama arrête et désactive son service systemd, supprime son unité systemd et son exécutable, puis retire son compte système.
+- Checo mémorise cette désinstallation volontaire et ne réinstalle pas Ollama automatiquement au prochain redémarrage. Un bouton **Reinstall Ollama / Réinstaller Ollama** apparaît alors dans le tableau de bord.
+- **Les fichiers des modèles téléchargés sont volontairement conservés sur le disque** lors de la désinstallation d'Ollama. Supprime les modèles individuellement depuis Checo avant de désinstaller Ollama si tu souhaites aussi libérer cet espace.
+- Le téléchargement en cours bloque la désinstallation d'Ollama.
+- Les actions privilégiées passent par le gestionnaire root Checo et des règles sudoers limitées aux commandes nécessaires.
+
+### Désinstaller des modèles
+
+Dans Dashboard → Base AI model, utilise **Uninstall** sur la carte du modèle téléchargé. Confirme l'action dans la fenêtre du navigateur.
+
+### Désinstaller Ollama
+
+Dans Dashboard → Base AI model, utilise **Uninstall Ollama** puis confirme. Checo reste installé et continue de fonctionner ; seul le moteur local Ollama est retiré. La désinstallation volontaire est mémorisée : Ollama ne sera pas réinstallé automatiquement. Le bouton **Reinstall Ollama** permet de relancer son installation depuis l'interface.
+
+Version : `0.1.8`

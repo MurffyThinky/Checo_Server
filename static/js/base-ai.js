@@ -109,6 +109,8 @@
         card.append(tag);
       }
 
+      const actions=document.createElement("div");
+      actions.className="model-actions";
       const button=document.createElement("button");
       button.type="button";
       button.className="model-action";
@@ -128,9 +130,76 @@
         button.disabled=!!currentStatus?.pull?.running;
         button.addEventListener("click",()=>pullModel(model.name));
       }
-      card.append(button);
+      actions.append(button);
+      if(isInstalled){
+        const remove=document.createElement("button");
+        remove.type="button";
+        remove.className="model-delete-action";
+        remove.textContent=tr("Uninstall","Désinstaller");
+        remove.disabled=!!currentStatus?.pull?.running;
+        remove.addEventListener("click",()=>deleteModel(model.name));
+        actions.append(remove);
+      }
+      card.append(actions);
       host.append(card);
     });
+  };
+
+  const deleteModel = async (model) => {
+    const message=tr(
+      `Delete the downloaded model "${model}" from this server? This cannot be undone.`,
+      `Supprimer le modèle téléchargé "${model}" de ce serveur ? Cette action est irréversible.`
+    );
+    if(!window.confirm(message)) return;
+    setError("");
+    try{
+      const result=await api("/api/ollama/delete",{
+        method:"POST",body:JSON.stringify({model})
+      });
+      if(!result.ok) throw new Error(result.error);
+      await load();
+    }catch(e){setError(e.message);}
+  };
+
+  const reinstallOllama = async () => {
+    const button=$("ollama-reinstall-button");
+    if(button){button.disabled=true;button.textContent=tr("Starting installation…","Démarrage de l'installation…");}
+    setError("");
+    try{
+      const result=await api("/api/ollama/install",{method:"POST",body:JSON.stringify({})});
+      if(!result.ok) throw new Error(result.error);
+      await load();
+    }catch(e){setError(e.message);}
+    finally{
+      if(button){button.disabled=false;button.textContent=tr("Reinstall Ollama","Réinstaller Ollama");}
+    }
+  };
+
+  const uninstallOllama = async () => {
+    const message=tr(
+      "Uninstall Ollama from this server? Checo will no longer be able to run local models. Downloaded model data will be preserved on disk.",
+      "Désinstaller Ollama de ce serveur ? Checo ne pourra plus exécuter de modèles locaux. Les fichiers des modèles téléchargés seront conservés sur le disque."
+    );
+    if(!window.confirm(message)) return;
+    const button=$("ollama-uninstall-button");
+    if(button){button.disabled=true;button.textContent=tr("Uninstalling…","Désinstallation…");}
+    setError("");
+    try{
+      const result=await api("/api/ollama/uninstall",{
+        method:"POST",body:JSON.stringify({confirm:true})
+      });
+      if(!result.ok) throw new Error(result.error);
+      selected=null;
+      autoSelectAfterPull=null;
+      await load();
+      setError(tr(
+        "Ollama was uninstalled. Downloaded model files were preserved on disk.",
+        "Ollama a été désinstallé. Les fichiers des modèles téléchargés ont été conservés sur le disque."
+      ));
+    }catch(e){setError(e.message);}
+    finally{
+      if(button){button.disabled=false;button.textContent=tr("Uninstall Ollama","Désinstaller Ollama");}
+    }
   };
 
   const renderPull = () => {
@@ -214,6 +283,10 @@
 
     const config=$("base-ai-config");
     config.hidden=!installed || !running;
+    const uninstallButton=$("ollama-uninstall-button");
+    if(uninstallButton) uninstallButton.hidden=!installed;
+    const reinstallButton=$("ollama-reinstall-button");
+    if(reinstallButton) reinstallButton.hidden=installed || !currentStatus.disabled_by_user;
     if(installed && !running){
       setError(tr(
         "Ollama is installed but its local API is not reachable yet.",
@@ -277,6 +350,9 @@
       await load();
     } catch(e){setError(e.message);}
   };
+
+  $("ollama-uninstall-button")?.addEventListener("click",uninstallOllama);
+  $("ollama-reinstall-button")?.addEventListener("click",reinstallOllama);
 
   $("language")?.addEventListener("change",e=>{
     language=e.target.value;
