@@ -1,6 +1,6 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.8**.
+Serveur web Checo pour Debian. Version **0.1.9**.
 
 ## Nouveautés 0.1.7
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
@@ -190,3 +190,38 @@ Dans Dashboard → Base AI model, utilise **Uninstall** sur la carte du modèle 
 Dans Dashboard → Base AI model, utilise **Uninstall Ollama** puis confirme. Checo reste installé et continue de fonctionner ; seul le moteur local Ollama est retiré. La désinstallation volontaire est mémorisée : Ollama ne sera pas réinstallé automatiquement. Le bouton **Reinstall Ollama** permet de relancer son installation depuis l'interface.
 
 Version : `0.1.8`
+
+
+## v0.1.9 — Specialist AI workspace and Ollama recovery
+
+### Ollama reliability
+- Startup recovery now distinguishes the Ollama executable, its systemd service and the local HTTP API.
+- If the Ollama executable exists but the service is stopped, Checo requests a service start automatically.
+- Added a Dashboard action to start/repair Ollama when the API is unreachable.
+- The privileged manager can recreate a missing `ollama.service` unit when the executable is present, then enable and start it.
+- The status API exposes `service_active`, `service_state` and `api_reachable` separately.
+
+### Specialist AI — first workspace
+- Added persistent specialist profiles based on the currently selected and installed base model.
+- A profile includes a name, purpose, role/expertise, target audience, communication tone, rules/limitations, expected output format and working instructions.
+- Added a specialist list and a dedicated workspace with Chat, Library, Learn, MCP actions and Profile sections.
+- Added a text-based knowledge library with categories, search, browsing and deletion.
+- Added a local chat powered by Ollama's `/api/chat` endpoint. The specialist profile and library entries are included in the system context.
+- Chat history is stored on the Checo server.
+- A specialist uses the base model it was created with. That model must remain installed to chat with that specialist.
+
+### Important technical scope
+This release does **not** fine-tune model weights or train a new neural network. The first implementation creates a specialist through its profile (system instructions) and supplies library content as context to the base model. This is a simple context-injection prototype, not yet a retrieval-augmented generation (RAG) pipeline: there is no document parsing, chunking, embeddings, vector database, ranking or source citations yet. Those capabilities belong in the future Learn/Library iterations.
+
+MCP is currently a planned workspace only. No MCP server can be connected and no external action can be executed in v0.1.9.
+
+### Update
+From an existing Debian installation, publish the release to the configured GitHub branch and run:
+
+```bash
+checo update
+```
+
+Then reload the browser with `Ctrl + F5`.
+
+Version: `0.1.9`

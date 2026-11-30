@@ -175,6 +175,20 @@
     }
   };
 
+  const startOllama = async () => {
+    const button=$("ollama-start-button");
+    if(button){button.disabled=true;button.textContent=tr("Starting Ollama…","Démarrage d'Ollama…");}
+    setError("");
+    try{
+      const result=await api("/api/ollama/start",{method:"POST",body:JSON.stringify({})});
+      if(!result.ok) throw new Error(result.error||tr("Could not start Ollama.","Impossible de démarrer Ollama."));
+      await load();
+    }catch(e){setError(e.message);}
+    finally{
+      if(button){button.disabled=false;button.textContent=tr("Start / repair Ollama","Démarrer / réparer Ollama");}
+    }
+  };
+
   const uninstallOllama = async () => {
     const message=tr(
       "Uninstall Ollama from this server? Checo will no longer be able to run local models. Downloaded model data will be preserved on disk.",
@@ -223,7 +237,9 @@
 
   const updateAccess = () => {
     const ready=!!selected;
+    const previous=!!window.checoBaseModelReady;
     window.checoBaseModelReady=ready;
+    if(previous!==ready) window.dispatchEvent(new CustomEvent("checo:base-model-ready"));
     const notice=$("base-ai-lock-notice");
     if(notice){
       notice.hidden=ready;
@@ -287,6 +303,8 @@
     if(uninstallButton) uninstallButton.hidden=!installed;
     const reinstallButton=$("ollama-reinstall-button");
     if(reinstallButton) reinstallButton.hidden=installed || !currentStatus.disabled_by_user;
+    const startButton=$("ollama-start-button");
+    if(startButton) startButton.hidden=!installed || running;
     if(installed && !running){
       setError(tr(
         "Ollama is installed but its local API is not reachable yet.",
@@ -353,6 +371,7 @@
 
   $("ollama-uninstall-button")?.addEventListener("click",uninstallOllama);
   $("ollama-reinstall-button")?.addEventListener("click",reinstallOllama);
+  $("ollama-start-button")?.addEventListener("click",startOllama);
 
   $("language")?.addEventListener("change",e=>{
     language=e.target.value;

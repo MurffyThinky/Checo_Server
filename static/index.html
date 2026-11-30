@@ -29,7 +29,7 @@
    <div><div class="base-ai-title-row"><p class="section-title" data-i18n="base_ai_title">Base AI model</p><span class="base-ai-required" id="base-ai-required" data-i18n="base_ai_required">Required to access Specialist AI</span></div><div class="base-ai-description" data-i18n="base_ai_subtitle">Choose the local model that will power your Specialist AI workspace.</div></div>
   </div>
   <div class="ollama-status-line" id="ollama-status-line"><span class="status-dot"></span><span id="ollama-status-text" data-i18n="ollama_checking">Checking Ollama…</span></div>
-  <div class="ollama-management-row"><span data-i18n="ollama_uninstall_note">Uninstall Ollama if you no longer need local inference. Downloaded model files are preserved.</span><div class="ollama-management-actions"><button type="button" class="model-action recommended-action" id="ollama-reinstall-button" data-i18n="ollama_reinstall" hidden>Reinstall Ollama</button><button type="button" class="model-delete-action" id="ollama-uninstall-button" data-i18n="ollama_uninstall" hidden>Uninstall Ollama</button></div></div>
+  <div class="ollama-management-row"><span data-i18n="ollama_uninstall_note">Uninstall Ollama if you no longer need local inference. Downloaded model files are preserved.</span><div class="ollama-management-actions"><button type="button" class="model-action secondary" id="ollama-start-button" data-i18n="ollama_start" hidden>Start / repair Ollama</button><button type="button" class="model-action recommended-action" id="ollama-reinstall-button" data-i18n="ollama_reinstall" hidden>Reinstall Ollama</button><button type="button" class="model-delete-action" id="ollama-uninstall-button" data-i18n="ollama_uninstall" hidden>Uninstall Ollama</button></div></div>
   <div class="base-ai-config" id="base-ai-config" hidden>
    <div class="hardware-summary" id="hardware-summary"></div>
    <div class="recommendation-banner"><div class="recommendation-icon"><span>✦</span></div><div class="recommendation-copy"><strong data-i18n="recommended">Checo recommendation for this machine</strong><span id="recommendation-text">—</span><small data-i18n="recommendation_basis">Hardware-based recommendation, not an external professional endorsement.</small></div><span class="recommendation-model" id="recommendation-model">—</span></div>
@@ -71,7 +71,7 @@
    <div class="chart-card"><div class="chart-head"><div><div class="chart-title" data-i18n="gpu_usage_history">GPU usage</div><div class="chart-sub" data-i18n="last_samples">Recent samples</div></div><div class="chart-value" id="gpu-chart-value">—</div></div><div id="gpu-chart-wrap"><canvas id="gpu-chart" aria-label="GPU usage history"></canvas></div></div>
   </div>
  </section>
- <footer><span>Checo Server · v0.1.7</span><span id="refresh-note">Resource monitoring · 10 s</span></footer>
+ <footer><span>Checo Server · v0.1.9</span><span id="refresh-note">Resource monitoring · 10 s</span></footer>
 
  </section>
  <section id="specialist-page" class="page-view">
@@ -79,12 +79,57 @@
    <div><h1 data-i18n="specialist_title">Specialist AI</h1><div class="subtitle" data-i18n="specialist_subtitle">Build and manage domain-specialized AI models</div></div>
   </div>
   <div class="specialist-gate-note" id="specialist-gate-note" data-i18n="specialist_locked">Select and download a base model to unlock Specialist AI.</div>
-  <div class="placeholder-panel">
-   <div class="placeholder-icon"><span>✳</span></div>
-   <h2 data-i18n="specialist_coming">Workspace coming soon</h2>
-   <p data-i18n="specialist_description">This section will be used to create, configure and manage specialized AI models from your own resources.</p>
-   <span class="placeholder-tag" data-i18n="specialist_status">Not available yet</span>
+  <section class="specialist-create-panel panel" id="specialist-create-panel">
+   <div class="specialist-section-head"><div><p class="section-title" data-i18n="create_specialist">Create a specialist</p><p class="muted" data-i18n="create_intro">Define its identity, purpose and working rules. It will use your selected base model.</p></div><span class="specialist-base-chip" id="specialist-base-chip">Base model · —</span></div>
+   <form id="specialist-create-form" class="specialist-form">
+    <label><span data-i18n="field_name">Specialist name</span><input name="name" maxlength="80" required placeholder="e.g. Unreal Engine Assistant"></label>
+    <label><span data-i18n="field_purpose">What should this specialist help you with?</span><textarea name="purpose" rows="3" maxlength="1200" required placeholder="Describe its domain, goals and the problems it should solve."></textarea></label>
+    <label><span data-i18n="field_role">Role and expertise</span><textarea name="role" rows="2" maxlength="600" placeholder="e.g. Senior technical assistant, tutor, analyst…"></textarea></label>
+    <label><span data-i18n="field_audience">Target audience</span><textarea name="audience" rows="2" maxlength="500" placeholder="Who will use this specialist?"></textarea></label>
+    <label><span data-i18n="field_tone">Tone and communication style</span><textarea name="tone" rows="2" maxlength="300" placeholder="e.g. Clear, patient, technical…"></textarea></label>
+    <label><span data-i18n="field_constraints">Rules and limitations</span><textarea name="constraints" rows="2" maxlength="1200" placeholder="What should it avoid or always verify?"></textarea></label>
+    <label><span data-i18n="field_output">Expected answer format</span><textarea name="output_format" rows="2" maxlength="500" placeholder="e.g. Step-by-step, concise summary…"></textarea></label>
+    <label class="full"><span data-i18n="field_instructions">Working instructions</span><textarea name="instructions" rows="3" maxlength="4000" placeholder="Methodology, workflow, special instructions…"></textarea></label>
+    <div class="form-footer"><span class="muted" data-i18n="create_note">The specialist profile is saved on this Checo server.</span><div class="form-footer-actions"><button class="quiet-button" type="button" id="cancel-specialist-button" hidden data-i18n="cancel">Cancel</button><button class="model-action recommended-action" type="submit" id="create-specialist-button" data-i18n="create_button">Create specialist</button></div></div>
+    <div class="specialist-error" id="specialist-create-error" hidden></div>
+   </form>
+  </section>
+  <div class="specialist-layout" id="specialist-layout" hidden>
+   <aside class="specialist-sidebar panel">
+    <div class="specialist-section-head"><p class="section-title" data-i18n="your_specialists">Your specialists</p><button class="quiet-button" id="new-specialist-button" data-i18n="new">+ New</button></div>
+    <div id="specialist-list" class="specialist-list"></div>
+    <div class="sidebar-note" data-i18n="specialist_local_note">Profiles and library data are stored locally on this server.</div>
+   </aside>
+   <section class="specialist-workspace">
+    <div class="specialist-workspace-head panel"><div><h2 id="active-specialist-name">—</h2><p id="active-specialist-purpose" class="muted"></p></div><span id="active-specialist-model" class="specialist-base-chip">—</span></div>
+    <nav class="workspace-tabs" aria-label="Specialist workspace">
+     <button class="workspace-tab active" data-workspace-tab="chat" data-i18n="tab_chat">Chat</button>
+     <button class="workspace-tab" data-workspace-tab="library" data-i18n="tab_library">Library</button>
+     <button class="workspace-tab" data-workspace-tab="learn" data-i18n="tab_learn">Learn</button>
+     <button class="workspace-tab" data-workspace-tab="mcp" data-i18n="tab_mcp">MCP actions</button>
+     <button class="workspace-tab" data-workspace-tab="settings" data-i18n="tab_settings">Profile</button>
+    </nav>
+    <section class="workspace-panel active" id="workspace-chat">
+     <div class="chat-panel panel"><div class="chat-context-note" data-i18n="chat_context_note">Answers use the specialist profile and its library as the primary knowledge source.</div><div class="chat-messages" id="chat-messages"><div class="chat-empty" data-i18n="chat_empty">Start a conversation with your specialist.</div></div>
+      <form class="chat-compose" id="specialist-chat-form"><textarea id="chat-input" rows="2" maxlength="8000" required placeholder="Write a message…"></textarea><button class="model-action recommended-action" type="submit" id="chat-send" data-i18n="send">Send</button></form><div class="specialist-error" id="chat-error" hidden></div>
+     </div>
+    </section>
+    <section class="workspace-panel" id="workspace-library">
+     <div class="library-toolbar"><div><h3 data-i18n="library_title">Knowledge library</h3><p class="muted" data-i18n="library_intro">Reference material that the specialist consults when answering.</p></div><div class="library-toolbar-actions"><input id="library-search" type="search" placeholder="Search library…"><span id="library-count" class="specialist-base-chip">0 resources</span></div></div>
+     <div class="library-add panel"><form id="library-form" class="specialist-form"><label><span data-i18n="resource_title">Resource title</span><input name="title" maxlength="160" required placeholder="Document, note, procedure…"></label><label><span data-i18n="resource_category">Category</span><input name="category" maxlength="60" placeholder="General"></label><label class="full"><span data-i18n="resource_content">Content / notes</span><textarea name="content" rows="5" maxlength="30000" required placeholder="Paste text, notes or reference content…"></textarea></label><div class="form-footer full"><span class="muted" data-i18n="library_limit_note">Text entries for this first prototype. File import and indexing will come later.</span><button class="model-action recommended-action" type="submit" data-i18n="add_resource">Add to library</button></div></form></div>
+     <div id="library-list" class="library-list"></div>
+    </section>
+    <section class="workspace-panel" id="workspace-learn">
+     <div class="future-panel panel"><div class="future-icon">✦</div><h3 data-i18n="learn_title">Learning pipeline</h3><p data-i18n="learn_description">This area will later handle document ingestion, extraction, chunking, embeddings, indexing and evaluation. For now, add reference text in the Library.</p><div class="future-steps"><span>01 · <b data-i18n="step_import">Import resources</b></span><span>02 · <b data-i18n="step_process">Process and index</b></span><span>03 · <b data-i18n="step_evaluate">Evaluate knowledge</b></span></div><span class="placeholder-tag" data-i18n="coming_soon">Planned for a future version</span></div>
+    </section>
+    <section class="workspace-panel" id="workspace-mcp">
+     <div class="future-panel panel"><div class="future-icon">⌘</div><h3 data-i18n="mcp_title">Tools and MCP actions</h3><p data-i18n="mcp_description">This space is reserved for connecting MCP servers, discovering tools, granting permissions and reviewing actions before execution. No external action can be run yet.</p><span class="placeholder-tag" data-i18n="not_connected">No MCP server connected</span></div>
+    </section>
+    <section class="workspace-panel" id="workspace-settings">
+     <div class="profile-panel panel"><h3 data-i18n="profile_title">Specialist profile</h3><div id="profile-details"></div></div>
+    </section>
+   </section>
   </div>
  </section>
 </main>
-<script src="/static/js/dashboard.js" defer></script><script src="/static/js/base-ai.js" defer></script></body></html>
+<script src="/static/js/dashboard.js" defer></script><script src="/static/js/base-ai.js" defer></script><script src="/static/js/specialist.js" defer></script></body></html>
