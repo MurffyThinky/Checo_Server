@@ -4,10 +4,10 @@ const messages={
  fr:{welcome:"Tableau de bord",nav_dashboard:"Tableau de bord",nav_specialist:"Specialist AI",specialist_title:"Specialist AI",specialist_subtitle:"Créer et gérer des modèles d’IA spécialisés par domaine",specialist_coming:"Espace de travail bientôt disponible",specialist_description:"Cette section permettra de créer, configurer et gérer des modèles d’IA spécialisés à partir de vos propres ressources.",specialist_status:"Pas encore disponible",average:"Moyenne",subtitle:"Instance serveur · Tableau de bord système",system_status:"État du système",browser:"Interface navigateur",loaded:"Chargée",backend:"Backend / API",checking:"Vérification…",installation:"Installation",network:"Réseau serveur",version:"Version",port:"Port d'écoute",ip_addresses:"Adresse(s) IP détectée(s)",uptime:"Temps de fonctionnement machine",hardware_title:"Matériel et ressources disponibles pour l'IA",cpu:"Processeur (CPU)",cores:"Cœurs physiques / logiques",frequency:"Fréquence actuelle",usage:"Utilisation",ram:"Mémoire vive (RAM)",available:"Disponible",used:"Utilisée",gpu:"Carte graphique (GPU)",storage:"Stockage",free_space:"Espace libre",used_space:"Espace utilisé",operating_system:"Système d'exploitation",architecture:"Architecture",live:"Surveillance en direct",connecting:"Connexion au serveur…",updated:"Mis à jour à",backend_ok:"Accessible",backend_bad:"Inaccessible",installed:"Installé",not_installed:"Non installé",network_ok:"Disponible",network_bad:"À vérifier",no_ip:"Aucune IP détectée",unavailable:"Indisponible",detecting:"Détection…",gpu_missing:"Aucun GPU dédié détecté ou informations indisponibles. Une machine virtuelle peut ne pas exposer le GPU physique à Debian.",gpu_vram:"VRAM / charge indisponibles",gpu_vram_label:"VRAM",gpu_load:"GPU",source:"Source",refresh:"Surveillance des ressources · 10 s",usage_history:"Historique d’utilisation des ressources",history_window:"10 dernières minutes · un relevé toutes les 10 secondes",cpu_usage_history:"Utilisation CPU",ram_usage_history:"Utilisation RAM",gpu_usage_history:"Utilisation GPU",last_samples:"Derniers relevés",gpu_history_missing:"Les données d’utilisation GPU ne sont pas disponibles sur cette machine.",lost:"Backend indisponible",physical:"Cœurs physiques / logiques"}
 };
 Object.assign(messages.en, {
- base_ai_title:"Base AI model", base_ai_subtitle:"Choose the local model that will power your Specialist AI workspace.",
+ base_ai_title:"Base AI model", base_ai_required:"Required to access Specialist AI", ollama_checking:"Checking Ollama…", recommendation_basis:"Hardware-based recommendation by Checo, not an external professional endorsement.", base_ai_subtitle:"Choose the local model that will power your Specialist AI workspace.",
  ollama_engine:"Inference engine", ollama_install:"Install Ollama automatically", ollama_installing:"Installing Ollama…",
  ollama_ready:"Ollama is ready", ollama_missing:"Ollama is not installed", ollama_offline:"Ollama is installed but its service is unavailable",
- recommended:"Recommended for this machine", choose_model:"Choose a base model", download_model:"Download model",
+ recommended:"Checo recommendation for this machine", choose_model:"Choose a base model", download_model:"Download model",
  downloading:"Downloading model…", select_model:"Use this model", selected:"Selected base model",
  no_model:"No base model selected", specialist_locked:"Select and download a base model to unlock Specialist AI.",
  model_catalog:"Available Qwen3 models", detected_ram:"Detected RAM", available_ram:"Available RAM",
@@ -20,10 +20,10 @@ Object.assign(messages.en, {
  ready_for_specialist:"Base model configured — Specialist AI is unlocked."
 });
 Object.assign(messages.fr, {
- base_ai_title:"Modèle IA de base", base_ai_subtitle:"Choisissez le modèle local qui alimentera votre espace Specialist AI.",
+ base_ai_title:"Modèle IA de base", base_ai_required:"Requis pour accéder à Specialist AI", ollama_checking:"Vérification d’Ollama…", recommendation_basis:"Recommandation de Checo fondée sur le matériel détecté, et non avis professionnel externe.", base_ai_subtitle:"Choisissez le modèle local qui alimentera votre espace Specialist AI.",
  ollama_engine:"Moteur d'inférence", ollama_install:"Installer Ollama automatiquement", ollama_installing:"Installation d'Ollama…",
  ollama_ready:"Ollama est opérationnel", ollama_missing:"Ollama n'est pas installé", ollama_offline:"Ollama est installé mais son service est indisponible",
- recommended:"Recommandé pour cette machine", choose_model:"Choisir un modèle de base", download_model:"Télécharger le modèle",
+ recommended:"Recommandation de Checo pour cette machine", choose_model:"Choisir un modèle de base", download_model:"Télécharger le modèle",
  downloading:"Téléchargement du modèle…", select_model:"Utiliser ce modèle", selected:"Modèle de base sélectionné",
  no_model:"Aucun modèle de base sélectionné", specialist_locked:"Téléchargez et sélectionnez un modèle pour débloquer Specialist AI.",
  model_catalog:"Modèles Qwen3 disponibles", detected_ram:"RAM détectée", available_ram:"RAM disponible",

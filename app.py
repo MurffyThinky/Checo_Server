@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).resolve().parent
 MARKER = Path(os.getenv("CHECO_INSTALL_MARKER", "/var/lib/checo/installed"))
-VERSION = "0.1.6"
+VERSION = "0.1.7"
 app = FastAPI(title="Checo Server", version=VERSION)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
@@ -70,6 +70,35 @@ def _ollama_service_active():
         return result.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
+
+def _ollama_install_running():
+    try:
+        result = subprocess.run(
+            ["systemctl", "is-active", "--quiet", "checo-ollama-install.service"],
+            timeout=2
+        )
+        return result.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+def _ensure_ollama_installation():
+    """Start the one-shot privileged installer automatically when Ollama is absent."""
+    if _ollama_installed() or _ollama_install_running():
+        return
+    if not Path(OLLAMA_MANAGER).is_file():
+        return
+    try:
+        subprocess.Popen(
+            ["sudo", "-n", OLLAMA_MANAGER, "install"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, start_new_session=True
+        )
+    except OSError:
+        pass
+
+@app.on_event("startup")
+async def start_ollama_installation_if_needed():
+    _ensure_ollama_installation()
 
 def _gpu_vram_total_gb():
     values = [g.get("vram_total_mb") for g in gpu_info() if g.get("vram_total_mb")]
@@ -202,6 +231,12 @@ async def ollama_status():
     tags = _ollama_tags()
     selected = _read_json(BASE_MODEL_FILE, {}).get("model")
     install_state = _read_json(OLLAMA_STATE_FILE, {})
+    if _ollama_installed():
+        install_state = {"status": "installed"}
+    elif _ollama_install_running():
+        install_state = {"status": "installing"}
+    elif install_state.get("status") == "installing":
+        install_state = {"status": "not_installed"}
     pull_state = _read_json(PULL_STATE_FILE, {"running": False, "status": "idle"})
     models = [{"name": m.get("name"), "size": m.get("size"),
                "parameter_size": (m.get("details") or {}).get("parameter_size"),
@@ -267,6 +302,9 @@ async def pull_ollama_model(payload: dict):
 @app.post("/api/ollama/select")
 async def select_base_model(payload: dict):
     model = payload.get("model")
+    if model is None or model == "":
+        _write_json(BASE_MODEL_FILE, {})
+        return {"ok": True, "selected_model": None}
     if model not in MODEL_NAMES:
         return {"ok": False, "error": "Model is not in the supported catalogue."}
     tags = _ollama_tags()

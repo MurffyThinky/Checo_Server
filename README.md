@@ -1,8 +1,8 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.6**.
+Serveur web Checo pour Debian. Version **0.1.7**.
 
-## Nouveautés 0.1.6
+## Nouveautés 0.1.7
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
 - Administration : `status`, `start`, `stop`, `restart`, `logs`, `info`, `version`.
 - `checo update` récupère la branche `main` du dépôt GitHub, installe la version publiée et redémarre le service.
@@ -60,7 +60,7 @@ Avec VirtualBox en NAT, configurez une redirection TCP du port hôte 8765 vers l
 
 ## Mise à jour depuis une installation 0.1.1 existante
 
-Une fois les fichiers 0.1.6 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
+Une fois les fichiers 0.1.7 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
 
 ```bash
 git pull --ff-only
@@ -73,7 +73,7 @@ Cette étape installe la commande `checo`. Ensuite, les mises à jour suivantes 
 checo update
 ```
 
-Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.6, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
+Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.7, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
 
 ## Dépannage
 
@@ -112,10 +112,10 @@ rm -rf /opt/checo
 
 Les données de `/var/lib/checo` et la configuration `/etc/checo` sont conservées.
 
-Version : `0.1.6`
+Version : `0.1.7`
 
 
-## Version 0.1.6
+## Version 0.1.7
 
 - Replaced the header mark with a white, single-colour seated-cat silhouette.
 - Reduced system status polling to once every 10 seconds to limit monitoring overhead.
@@ -123,7 +123,7 @@ Version : `0.1.6`
 - Added a GPU usage history chart when GPU telemetry is available; virtualized or unsupported GPUs are clearly reported as unavailable.
 
 
-## Version 0.1.6
+## Version 0.1.7
 
 - Uses the supplied Checo SVG logo in the dashboard and as the browser favicon.
 - Refines the dashboard layout and navigation.
@@ -134,7 +134,7 @@ Version : `0.1.6`
 
 ## Base AI and Ollama
 
-Checo Server 0.1.6 adds a Base AI manager to the Dashboard.
+Checo Server 0.1.7 adds a Base AI manager to the Dashboard.
 
 - Ollama can be installed from the web interface on Debian.
 - Checo recommends a Qwen3 model based on detected RAM and GPU VRAM.
@@ -152,3 +152,17 @@ The first Checo installation/update still requires an administrator to run the i
 Ollama installation downloads and executes the official Linux installer from `https://ollama.com/install.sh`; the Debian server therefore needs internet access. Checo uses a root-owned helper and a restricted sudoers rule for the install/start actions. Do not expose the Checo web interface directly to an untrusted public network.
 
 Model recommendations are estimates, not performance guarantees. Actual memory use depends on quantization, context length, concurrent workloads, and CPU/GPU support.
+
+
+## v0.1.7 — Base AI setup refinements
+
+- Ollama is now installed automatically when the Checo service starts if it is missing.
+- The Base AI panel shows a single live Ollama state: not installed, installation in progress, or installed.
+- Stale installation progress is cleared as soon as the Ollama binary is detected.
+- The manual Ollama installation and refresh controls have been removed from the dashboard.
+- The Base AI requirement warning is displayed until a base model is selected.
+- The recommended model is clearly identified as Checo's hardware-based recommendation; it is not presented as an endorsement by external professionals.
+- The recommended model download action is highlighted in green.
+- A downloaded model can be selected, replaced, or deselected at any time.
+- The recommended model is automatically selected after its download if no other base model is currently selected.
+- Download progress disappears when the transfer finishes; the model card switches to its downloaded/selection state.

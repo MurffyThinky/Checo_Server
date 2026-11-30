@@ -26,18 +26,13 @@
 
  <section class="section panel base-ai-panel" id="base-ai-panel">
   <div class="base-ai-heading">
-   <div><p class="section-title" data-i18n="base_ai_title">Base AI model</p><div class="base-ai-description" data-i18n="base_ai_subtitle">Choose the local model that will power your Specialist AI workspace.</div></div>
-   <span class="engine-badge pending" id="ollama-badge"><i class="dot"></i><span id="ollama-state-label">Checking Ollama…</span></span>
+   <div><div class="base-ai-title-row"><p class="section-title" data-i18n="base_ai_title">Base AI model</p><span class="base-ai-required" id="base-ai-required" data-i18n="base_ai_required">Required to access Specialist AI</span></div><div class="base-ai-description" data-i18n="base_ai_subtitle">Choose the local model that will power your Specialist AI workspace.</div></div>
   </div>
-  <div class="ollama-install-box" id="ollama-install-box">
-   <div class="install-copy"><div class="install-title" data-i18n="ollama_engine">Inference engine</div><div class="install-description" id="ollama-install-description" data-i18n="ollama_install_note">Ollama will be installed on this Debian server. An internet connection is required.</div></div>
-   <button class="primary-button" id="ollama-install-button" type="button" data-i18n="ollama_install">Install Ollama automatically</button>
-  </div>
-  <div class="ollama-install-progress" id="ollama-install-progress" hidden><span class="spinner"></span><span id="ollama-install-progress-text" data-i18n="installing_note">Checo is installing Ollama in the background. This may take a few minutes.</span></div>
+  <div class="ollama-status-line" id="ollama-status-line"><span class="status-dot"></span><span id="ollama-status-text" data-i18n="ollama_checking">Checking Ollama…</span></div>
   <div class="base-ai-config" id="base-ai-config" hidden>
    <div class="hardware-summary" id="hardware-summary"></div>
-   <div class="recommendation-banner"><div class="recommendation-icon"><span>✦</span></div><div class="recommendation-copy"><strong data-i18n="recommended">Recommended for this machine</strong><span id="recommendation-text">—</span></div><span class="recommendation-model" id="recommendation-model">—</span></div>
-   <div class="model-section-heading"><div><h2 data-i18n="model_catalog">Available Qwen3 models</h2><p data-i18n="recommendation_note">Recommendations are estimates.</p></div><button class="quiet-button" id="refresh-ollama" type="button" data-i18n="retry">Refresh status</button></div>
+   <div class="recommendation-banner"><div class="recommendation-icon"><span>✦</span></div><div class="recommendation-copy"><strong data-i18n="recommended">Checo recommendation for this machine</strong><span id="recommendation-text">—</span><small data-i18n="recommendation_basis">Hardware-based recommendation, not an external professional endorsement.</small></div><span class="recommendation-model" id="recommendation-model">—</span></div>
+   <div class="model-section-heading"><div><h2 data-i18n="model_catalog">Available Qwen3 models</h2><p data-i18n="recommendation_note">Recommendations are estimates.</p></div></div>
    <div class="model-grid" id="model-grid"><div class="model-loading" data-i18n="loading">Loading…</div></div>
    <div class="pull-progress-card" id="pull-progress-card" hidden>
     <div class="pull-progress-head"><strong id="pull-progress-title">Downloading…</strong><span id="pull-progress-percent">0%</span></div>
@@ -75,7 +70,7 @@
    <div class="chart-card"><div class="chart-head"><div><div class="chart-title" data-i18n="gpu_usage_history">GPU usage</div><div class="chart-sub" data-i18n="last_samples">Recent samples</div></div><div class="chart-value" id="gpu-chart-value">—</div></div><div id="gpu-chart-wrap"><canvas id="gpu-chart" aria-label="GPU usage history"></canvas></div></div>
   </div>
  </section>
- <footer><span>Checo Server · v0.1.6</span><span id="refresh-note">Resource monitoring · 10 s</span></footer>
+ <footer><span>Checo Server · v0.1.7</span><span id="refresh-note">Resource monitoring · 10 s</span></footer>
 
  </section>
  <section id="specialist-page" class="page-view">

@@ -110,3 +110,24 @@ h1{font-size:25px;font-weight:650;letter-spacing:-.045em}
 @media(max-width:980px){.model-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.base-ai-heading,.ollama-install-box{align-items:flex-start;flex-direction:column}.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recommendation-banner{align-items:flex-start;flex-wrap:wrap}.recommendation-model{margin-left:42px}.model-desc{min-height:0}}
 @media(max-width:390px){.model-grid{grid-template-columns:1fr}}
+
+
+/* Base AI model setup refinements — v0.1.7 */
+.base-ai-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.base-ai-title-row .section-title{margin:0}
+.base-ai-required{font-size:10px;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:#f07878;background:rgba(220,70,70,.10);border:1px solid rgba(220,70,70,.28);border-radius:999px;padding:5px 9px}
+.base-ai-required[hidden]{display:none}
+.ollama-status-line{display:flex;align-items:center;gap:9px;margin-top:16px;padding:11px 13px;border:1px solid var(--border,#303744);border-radius:9px;background:rgba(255,255,255,.018);font-size:12px;color:var(--muted,#a1aaba)}
+.ollama-status-line .status-dot{width:7px;height:7px;border-radius:50%;background:#e2a84d;box-shadow:0 0 0 3px rgba(226,168,77,.12)}
+.ollama-status-line.ready .status-dot{background:#55c995;box-shadow:0 0 0 3px rgba(85,201,149,.12)}
+.ollama-status-line.installing .status-dot{background:#e2a84d;animation:checo-pulse 1.4s ease-in-out infinite}
+.ollama-status-line.missing .status-dot{background:#e07878;box-shadow:0 0 0 3px rgba(224,120,120,.12)}
+@keyframes checo-pulse{50%{opacity:.35}}
+.recommendation-copy small{display:block;margin-top:5px;color:var(--muted,#8994a5);font-size:10px;line-height:1.45}
+.model-action.recommended-action{background:#23885e;border-color:#2aa873;color:#fff;box-shadow:0 3px 12px rgba(35,136,94,.18)}
+.model-action.recommended-action:hover{background:#2a9a6b}
+.model-action.selected-action{background:rgba(224,120,120,.09);border-color:rgba(224,120,120,.3);color:#e78b8b}
+.model-action.secondary{background:#252d39}
+.selected-model-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.selected-model-row .quiet-button{margin-left:auto}
+.pull-progress-card[hidden]{display:none!important}
