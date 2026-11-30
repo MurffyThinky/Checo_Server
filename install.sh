@@ -7,7 +7,7 @@ command -v apt-get >/dev/null || { echo "Debian/apt requis."; exit 1; }
 
 echo "[1/8] Prérequis"
 apt-get update
-apt-get install -y python3 python3-venv python3-pip git curl sudo
+apt-get install -y python3 python3-venv python3-pip git curl sudo tesseract-ocr ffmpeg
 
 echo "[2/7] Utilisateur système"
 id "$APP" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --create-home --shell /usr/sbin/nologin "$APP"

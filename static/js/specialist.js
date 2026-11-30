@@ -1,192 +1,81 @@
 (() => {
   const $ = id => document.getElementById(id);
   const api = async (url, options={}) => {
-    const response = await fetch(url, {headers:{"Content-Type":"application/json"}, ...options});
+    const headers = options.body instanceof FormData ? {} : {"Content-Type":"application/json"};
+    const response = await fetch(url, {...options, headers:{...headers,...(options.headers||{})}});
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || data.error || `HTTP ${response.status}`);
     return data;
   };
   const words = {
     en:{
+      conversations:"Conversations",new_chat:"+ New chat",rename:"Rename",chat_context_note:"Each conversation has its own history. Answers use the shared knowledge library.",
+      library_title:"Knowledge library",library_intro:"A shared, searchable knowledge base populated by Learn and your own contributions.",
+      learn_title:"Learn · Add knowledge sources",learn_description:"Add trusted links, tutorials, videos or files. Checo extracts readable content and adds it to the shared library.",
+      source_url:"Source URL",source_title:"Title (optional)",reliability:"Reliability",verified:"Authoritative / verified",method:"Valid method / one approach",unverified:"Unverified",version_scope:"Applicable version (optional)",
+      learn_link_note:"Web pages are extracted automatically. YouTube videos require an available transcript.",process_source:"Process source",upload_file:"Upload a document or image",upload_note:"PDF/text extraction, image understanding with a vision model (or OCR), and sampled video frames. Audio is not transcribed.",upload_process:"Upload and process",source_history:"Recently processed sources",
+      profile_edit_intro:"Edit the specialist's identity, instructions and capabilities.",mcp_scope:"What this specialist may do through MCP (planned)",mcp_scope_note:"This describes intended capabilities only. MCP is not connected and no actions can run yet.",save_profile:"Save profile",
+      no_chats:"No conversations yet.",chat_empty:"Start a conversation with your specialist.",send:"Send",sending:"Thinking…",user:"You",assistant:"Specialist",search:"Search the knowledge library…",delete:"Delete",confirm_delete:"Delete this resource?",confirm_delete_chat:"Delete this conversation?",delete_chat:"Delete conversation",new_chat_title:"New conversation",rename_prompt:"Conversation name:",
+      resource_count:"knowledge items",resource_empty:"No matching knowledge entries.",resource_title:"Resource title",resource_category:"Category",resource_content:"Content / notes",library_limit_note:"This shared knowledge base is populated by Learn and manual entries.",add_resource:"Add to library",learn_success:"Source extracted and added to the knowledge library.",upload_success:"File processed and added to the knowledge library.",
+      no_specialists:"No specialists yet.",no_base:"Select a base model and make sure Ollama is running.",create_error:"Could not create the specialist.",library_error:"Could not add the resource.",chat_error:"The message could not be sent.",learn_error:"Could not process this source.",profile_saved:"Specialist profile saved.",profile_error:"Could not save the profile.",
+      resource_hint:"The library is shared by all conversations of this specialist. Source reliability and applicable versions are passed to the model. This release uses bounded context injection, not vector search or fine-tuning.",
       specialist_title:"Specialist AI",specialist_subtitle:"Create and manage domain-focused AI assistants",specialist_locked:"Select and download a base model to unlock Specialist AI.",
-      create_specialist:"Create a specialist",create_intro:"Define its identity, purpose and working rules. It will use your selected base model.",
-      field_name:"Specialist name",field_purpose:"What should this specialist help you with?",field_role:"Role and expertise",field_instructions:"Working instructions",field_audience:"Target audience",field_tone:"Tone and communication style",field_constraints:"Rules and limitations",field_output:"Expected answer format",
-      create_note:"The specialist profile is saved on this Checo server.",create_button:"Create specialist",cancel:"Cancel",your_specialists:"Your specialists",new:"+ New",
-      specialist_local_note:"Profiles and library data are stored locally on this server.",tab_chat:"Chat",tab_library:"Library",tab_learn:"Learn",tab_mcp:"MCP actions",tab_settings:"Profile",
-      chat_context_note:"Answers use the specialist profile and its library as the primary knowledge source.",chat_empty:"Start a conversation with your specialist.",
-      send:"Send",library_title:"Knowledge library",library_intro:"Reference material that the specialist consults when answering.",resource_title:"Resource title",resource_category:"Category",
-      resource_content:"Content / notes",library_limit_note:"Text entries for this first prototype. File import and indexing will come later.",add_resource:"Add to library",
-      learn_title:"Learning pipeline",learn_description:"This area will later handle document ingestion, extraction, chunking, embeddings, indexing and evaluation. For now, add reference text in the Library.",
-      step_import:"Import resources",step_process:"Process and index",step_evaluate:"Evaluate knowledge",coming_soon:"Planned for a future version",
-      mcp_title:"Tools and MCP actions",mcp_description:"This space is reserved for connecting MCP servers, discovering tools, granting permissions and reviewing actions before execution. No external action can be run yet.",
-      not_connected:"No MCP server connected",profile_title:"Specialist profile",base_model:"Base model",created:"Created",no_specialists:"No specialists yet.",resource_empty:"No resources in this library yet.",
-      added:"Added to library",delete:"Delete",confirm_delete:"Delete this library entry?",sending:"Thinking…",resource_count:"resources",resource:"resource",
-      create_error:"Could not create specialist.",library_error:"Could not add resource.",chat_error:"The message could not be sent.",no_base:"Select and download a base model and make sure Ollama is running.",
-      search:"Search library…",user:"You",assistant:"Specialist",model_changed:"The selected base model changed. This specialist was created with another model.",
-      chat_placeholder:"Write a message…",resource_hint:"Entries are included in the specialist context. The first prototype uses simple context injection, not vector search or fine-tuning."
+      create_specialist:"Create a specialist",create_intro:"Define its identity, purpose and working rules. It will use your selected base model.",field_name:"Specialist name",field_purpose:"What should this specialist help you with?",field_role:"Role and expertise",field_instructions:"Working instructions",field_audience:"Target audience",field_tone:"Tone and communication style",field_constraints:"Rules and limitations",field_output:"Expected answer format",create_note:"The specialist profile is saved on this Checo server.",create_button:"Create specialist",cancel:"Cancel",your_specialists:"Your specialists",new:"+ New",specialist_local_note:"Profiles and knowledge are stored locally on this server.",tab_chat:"Chats",tab_library:"Library",tab_learn:"Learn",tab_mcp:"MCP actions",tab_settings:"Profile",profile_title:"Specialist profile",base_model:"Base model",created:"Created",resource:"resource",not_connected:"No MCP server connected",mcp_title:"MCP capabilities",mcp_description:"Describe the tools and operations that may eventually be available. Actual MCP connections and permission checks will be implemented later.",chat_placeholder:"Write a message…",resource_hint_title:"About this knowledge base"
     },
     fr:{
+      conversations:"Conversations",new_chat:"+ Nouveau chat",rename:"Renommer",chat_context_note:"Chaque conversation possède son propre historique. Les réponses s'appuient sur la bibliothèque commune.",
+      library_title:"Bibliothèque de connaissances",library_intro:"Une base documentaire commune et consultable, alimentée par Learn et par tes propres ajouts.",
+      learn_title:"Learn · Ajouter des sources",learn_description:"Ajoute des liens, tutoriels, vidéos ou fichiers. Checo extrait le contenu lisible et l'ajoute à la bibliothèque commune.",
+      source_url:"Lien de la ressource",source_title:"Titre (facultatif)",reliability:"Fiabilité",verified:"Officiel / vérifié",method:"Méthode valide / une possibilité",unverified:"Non vérifié",version_scope:"Version concernée (facultatif)",
+      learn_link_note:"Les pages web sont extraites automatiquement. Les vidéos YouTube nécessitent une transcription disponible.",process_source:"Analyser la source",upload_file:"Importer un document ou une image",upload_note:"Extraction PDF/texte, compréhension des images avec un modèle visuel (ou OCR) et analyse d'images extraites des vidéos. L'audio n'est pas transcrit.",upload_process:"Importer et analyser",source_history:"Dernières sources traitées",
+      profile_edit_intro:"Modifie l'identité, les consignes et les capacités du spécialiste.",mcp_scope:"Ce que le spécialiste pourra faire via MCP (prévu)",mcp_scope_note:"Il s'agit uniquement d'une description des capacités envisagées. MCP n'est pas connecté et aucune action ne peut encore être exécutée.",save_profile:"Enregistrer le profil",
+      no_chats:"Aucune conversation pour le moment.",chat_empty:"Commence une discussion avec ton spécialiste.",send:"Envoyer",sending:"Réflexion…",user:"Toi",assistant:"Spécialiste",search:"Rechercher dans la bibliothèque…",delete:"Supprimer",confirm_delete:"Supprimer cette ressource ?",confirm_delete_chat:"Supprimer cette conversation ?",delete_chat:"Supprimer la conversation",new_chat_title:"Nouvelle conversation",rename_prompt:"Nom de la conversation :",
+      resource_count:"éléments documentaires",resource_empty:"Aucune connaissance correspondante.",resource_title:"Titre de la ressource",resource_category:"Catégorie",resource_content:"Contenu / notes",library_limit_note:"Cette base commune est alimentée par Learn et les ajouts manuels.",add_resource:"Ajouter à la bibliothèque",learn_success:"Source extraite et ajoutée à la bibliothèque.",upload_success:"Fichier analysé et ajouté à la bibliothèque.",
+      no_specialists:"Aucun spécialiste pour le moment.",no_base:"Sélectionne un modèle de base et vérifie qu'Ollama fonctionne.",create_error:"Impossible de créer le spécialiste.",library_error:"Impossible d'ajouter la ressource.",chat_error:"Le message n'a pas pu être envoyé.",learn_error:"Impossible de traiter cette source.",profile_saved:"Profil du spécialiste enregistré.",profile_error:"Impossible d'enregistrer le profil.",
+      resource_hint:"La bibliothèque est commune à toutes les conversations de ce spécialiste. La fiabilité des sources et les versions concernées sont transmises au modèle. Cette version utilise une injection de contexte limitée, pas encore une recherche vectorielle ni du fine-tuning.",
       specialist_title:"Specialist AI",specialist_subtitle:"Créer et gérer des assistants IA spécialisés par domaine",specialist_locked:"Sélectionne et télécharge un modèle de base pour débloquer Specialist AI.",
-      create_specialist:"Créer un spécialiste",create_intro:"Définis son identité, son objectif et ses règles de travail. Il utilisera le modèle de base sélectionné.",
-      field_name:"Nom du spécialiste",field_purpose:"Dans quel domaine ce spécialiste doit-il t'aider ?",field_role:"Rôle et expertise",field_instructions:"Consignes de fonctionnement",field_audience:"Public cible",field_tone:"Ton et style de communication",field_constraints:"Règles et limites",field_output:"Format de réponse attendu",
-      create_note:"Le profil est enregistré sur ce serveur Checo.",create_button:"Créer le spécialiste",cancel:"Annuler",your_specialists:"Tes spécialistes",new:"+ Nouveau",
-      specialist_local_note:"Les profils et les données de bibliothèque sont stockés localement sur ce serveur.",tab_chat:"Discussion",tab_library:"Bibliothèque",tab_learn:"Apprendre",tab_mcp:"Actions MCP",tab_settings:"Profil",
-      chat_context_note:"Les réponses utilisent le profil et la bibliothèque du spécialiste comme source de connaissances principale.",chat_empty:"Commence une discussion avec ton spécialiste.",
-      send:"Envoyer",library_title:"Bibliothèque de connaissances",library_intro:"Ressources de référence consultées par le spécialiste pour répondre.",resource_title:"Titre de la ressource",resource_category:"Catégorie",
-      resource_content:"Contenu / notes",library_limit_note:"Cette première version accepte du texte. L'import de fichiers et l'indexation arriveront plus tard.",add_resource:"Ajouter à la bibliothèque",
-      learn_title:"Pipeline d'apprentissage",learn_description:"Cet espace accueillera ensuite l'import, l'extraction, le découpage, les embeddings, l'indexation et l'évaluation des documents. Pour l'instant, ajoute du texte dans la Bibliothèque.",
-      step_import:"Importer les ressources",step_process:"Traiter et indexer",step_evaluate:"Évaluer les connaissances",coming_soon:"Prévu dans une prochaine version",
-      mcp_title:"Outils et actions MCP",mcp_description:"Cet espace servira à connecter des serveurs MCP, découvrir leurs outils, gérer les autorisations et vérifier les actions avant exécution. Aucune action externe ne peut encore être lancée.",
-      not_connected:"Aucun serveur MCP connecté",profile_title:"Profil du spécialiste",base_model:"Modèle de base",created:"Créé le",no_specialists:"Aucun spécialiste pour le moment.",resource_empty:"Aucune ressource dans cette bibliothèque.",
-      added:"Ajouté à la bibliothèque",delete:"Supprimer",confirm_delete:"Supprimer cette ressource ?",sending:"Réflexion en cours…",resource_count:"ressources",resource:"ressource",
-      create_error:"Impossible de créer le spécialiste.",library_error:"Impossible d'ajouter la ressource.",chat_error:"Le message n'a pas pu être envoyé.",no_base:"Sélectionne un modèle de base et vérifie qu'Ollama fonctionne.",
-      search:"Rechercher dans la bibliothèque…",user:"Toi",assistant:"Spécialiste",model_changed:"Le modèle de base sélectionné a changé. Ce spécialiste a été créé avec un autre modèle.",
-      chat_placeholder:"Écris un message…",resource_hint:"Les entrées sont intégrées au contexte du spécialiste. Cette première version utilise une injection simple de contexte, pas de recherche vectorielle ni de fine-tuning."
+      create_specialist:"Créer un spécialiste",create_intro:"Définis son identité, son objectif et ses règles de travail. Il utilisera le modèle de base sélectionné.",field_name:"Nom du spécialiste",field_purpose:"À quoi doit servir ce spécialiste ?",field_role:"Rôle et expertise",field_instructions:"Consignes de travail",field_audience:"Public cible",field_tone:"Ton et style de communication",field_constraints:"Règles et limites",field_output:"Format de réponse attendu",create_note:"Le profil est enregistré sur ce serveur Checo.",create_button:"Créer le spécialiste",cancel:"Annuler",your_specialists:"Tes spécialistes",new:"+ Nouveau",specialist_local_note:"Les profils et connaissances sont stockés localement sur ce serveur.",tab_chat:"Chats",tab_library:"Bibliothèque",tab_learn:"Apprendre",tab_mcp:"Actions MCP",tab_settings:"Profil",profile_title:"Profil du spécialiste",base_model:"Modèle de base",created:"Créé le",resource:"ressource",not_connected:"Aucun serveur MCP connecté",mcp_title:"Capacités MCP",mcp_description:"Décris les outils et opérations qui pourront être disponibles. Les connexions MCP et les contrôles d'autorisation seront développés plus tard.",chat_placeholder:"Écris un message…",resource_hint_title:"À propos de la bibliothèque"
     }
   };
-  let lang = localStorage.getItem("checo-language") || "en";
-  const t = key => (words[lang] && words[lang][key]) || key;
-  let specialists=[], activeId=null, activeData=null, busy=false;
-  const setError=(id,message)=>{const el=$(id);if(!el)return;el.textContent=message||"";el.hidden=!message};
-  const text=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||"";return el;};
-
+  let lang=localStorage.getItem("checo-language")||"en", specialists=[],activeId=null,activeData=null,activeChatId=null,busy=false;
+  const t=k=>(words[lang]&&words[lang][k])||k;
+  const setError=(id,msg)=>{const el=$(id);if(el){el.textContent=msg||"";el.hidden=!msg;}};
+  const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||"";return el;};
   function applyText(){
     document.querySelectorAll("#specialist-page [data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
-    const input=$("chat-input");if(input)input.placeholder=t("chat_placeholder");
-    const search=$("library-search");if(search)search.placeholder=t("search");
-    const placeholders = lang==="fr"
-      ? {"name":"ex. Assistant Unreal Engine","purpose":"Décris son domaine, ses objectifs et les problèmes à résoudre.","role":"ex. Assistant technique senior, formateur, analyste…","audience":"À qui s'adresse ce spécialiste ?","tone":"ex. Clair, patient, technique…","constraints":"Que doit-il éviter ou toujours vérifier ?","output_format":"ex. Étapes détaillées, résumé concis…","instructions":"Méthodologie, processus et consignes particulières…","title":"Document, note, procédure…","category":"Général","content":"Colle ici du texte, des notes ou une ressource de référence…"}
-      : {"name":"e.g. Unreal Engine Assistant","purpose":"Describe its domain, goals and the problems it should solve.","role":"e.g. Senior technical assistant, tutor, analyst…","audience":"Who will use this specialist?","tone":"e.g. Clear, patient, technical…","constraints":"What should it avoid or always verify?","output_format":"e.g. Step-by-step, concise summary…","instructions":"Methodology, workflow and special instructions…","title":"Document, note, procedure…","category":"General","content":"Paste text, notes or reference content…"};
-    Object.entries(placeholders).forEach(([name,value])=>{const el=document.querySelector(`#specialist-page [name="${name}"]`);if(el)el.placeholder=value;});
-    renderList();
-    if(activeData){renderLibrary();renderChat();renderProfile();}
-  }
-  function showWorkspaceTab(name){
-    document.querySelectorAll(".workspace-tab").forEach(b=>b.classList.toggle("active",b.dataset.workspaceTab===name));
-    document.querySelectorAll(".workspace-panel").forEach(p=>p.classList.toggle("active",p.id===`workspace-${name}`));
-  }
-  function renderList(){
-    const host=$("specialist-list");if(!host)return;host.replaceChildren();
-    if(!specialists.length){host.append(text("div","specialist-list-empty",t("no_specialists")));return;}
-    specialists.forEach(item=>{
-      const b=text("button","specialist-list-item"+(item.id===activeId?" active":""),item.name);
-      b.type="button";b.addEventListener("click",()=>selectSpecialist(item.id));host.append(b);
-    });
-  }
-  function showCreateMode(show){
-    $("specialist-create-panel").hidden=!show;
-    $("specialist-layout").hidden=show || !specialists.length;
-    const cancel=$("cancel-specialist-button");if(cancel)cancel.hidden=!specialists.length;
-    if(show){$("specialist-create-form").reset();setError("specialist-create-error","");}
+    if($("chat-input"))$("chat-input").placeholder=t("chat_placeholder");
+    if($("library-search"))$("library-search").placeholder=t("search");
+    renderSpecialistList(); if(activeData){renderConversations();renderChat();renderLibrary();renderLearnSources();fillProfile();}
   }
   async function loadSpecialists(){
-    try{
-      const data=await api("/api/specialists");
-      if(!data.allowed){$("specialist-gate-note").hidden=false;$("specialist-gate-note").textContent=t("no_base");return;}
-      $("specialist-gate-note").hidden=true;
-      $("specialist-base-chip").textContent=`${t("base_model")} · ${data.base_model}`;
-      specialists=data.specialists||[];
-      if(activeId && !specialists.some(x=>x.id===activeId))activeId=null;
-      renderList();
-      if(specialists.length){
-        showCreateMode(false);
-        if(!activeId)activeId=specialists[0].id;
-        await selectSpecialist(activeId);
-      }else showCreateMode(true);
+    try{const data=await api("/api/specialists");if(!data.allowed){$("specialist-gate-note").hidden=false;$("specialist-gate-note").textContent=t("no_base");return;}
+      $("specialist-gate-note").hidden=true;$("specialist-base-chip").textContent=`${t("base_model")} · ${data.base_model}`;specialists=data.specialists||[];
+      if(!activeId||!specialists.some(x=>x.id===activeId))activeId=specialists[0]?.id||null;
+      renderSpecialistList();if(activeId)await selectSpecialist(activeId);else showCreateMode(true);
     }catch(e){$("specialist-gate-note").hidden=false;$("specialist-gate-note").textContent=e.message;}
   }
-  async function selectSpecialist(id){
-    activeId=id;
-    try{
-      activeData=await api(`/api/specialists/${encodeURIComponent(id)}`);
-      renderList();showCreateMode(false);
-      const s=activeData.specialist;
-      $("active-specialist-name").textContent=s.name;
-      $("active-specialist-purpose").textContent=s.purpose;
-      $("active-specialist-model").textContent=s.base_model;
-      renderLibrary();renderChat();renderProfile();
-    }catch(e){setError("chat-error",e.message);}
-  }
-  function renderLibrary(){
-    const host=$("library-list");if(!host||!activeData)return;host.replaceChildren();
-    const entries=activeData.library||[];
-    $("library-count").textContent=`${entries.length} ${t("resource_count")}`;
-    const query=($("library-search")?.value||"").toLowerCase();
-    const filtered=entries.filter(x=>`${x.title} ${x.category} ${x.content}`.toLowerCase().includes(query));
-    if(!filtered.length){host.append(text("div","library-empty",entries.length?t("resource_empty"):t("resource_empty")));return;}
-    filtered.forEach(entry=>{
-      const card=text("article","library-entry");
-      const head=text("div","library-entry-head");
-      const meta=text("span","library-category",entry.category||"General");
-      const title=text("h4","",entry.title);
-      const del=text("button","library-delete",t("delete"));del.type="button";
-      del.addEventListener("click",async()=>{
-        if(!window.confirm(t("confirm_delete")))return;
-        try{await api(`/api/specialists/${activeId}/library/${entry.id}`,{method:"DELETE"});await selectSpecialist(activeId);}
-        catch(e){setError("chat-error",e.message);}
-      });
-      head.append(meta,del);card.append(head,title);
-      const body=text("p","library-entry-content",entry.content);card.append(body);
-      host.append(card);
-    });
-  }
-  function renderChat(){
-    const host=$("chat-messages");if(!host||!activeData)return;host.replaceChildren();
-    const messages=activeData.messages||[];
-    if(!messages.length){host.append(text("div","chat-empty",t("chat_empty")));return;}
-    messages.forEach(m=>{
-      const bubble=text("article",`chat-message ${m.role==="user"?"from-user":"from-assistant"}`);
-      bubble.append(text("div","chat-message-role",m.role==="user"?t("user"):t("assistant")));
-      bubble.append(text("div","chat-message-content",m.content));host.append(bubble);
-    });
-    host.scrollTop=host.scrollHeight;
-  }
-  function renderProfile(){
-    const host=$("profile-details");if(!host||!activeData)return;host.replaceChildren();
-    const s=activeData.specialist;
-    [["field_name",s.name],["field_purpose",s.purpose],["field_role",s.role||"—"],["field_audience",s.audience||"—"],["field_tone",s.tone||"—"],["field_constraints",s.constraints||"—"],["field_output",s.output_format||"—"],["field_instructions",s.instructions||"—"],["base_model",s.base_model],["created",new Date(s.created_at*1000).toLocaleString(lang==="fr"?"fr-FR":"en-US")]].forEach(([label,value])=>{
-      const row=text("div","profile-detail");row.append(text("span","",t(label)),text("strong","",value));host.append(row);
-    });
-    host.append(text("p","profile-footnote",t("resource_hint")));
-  }
-  document.querySelectorAll(".workspace-tab").forEach(b=>b.addEventListener("click",()=>showWorkspaceTab(b.dataset.workspaceTab)));
-  $("new-specialist-button")?.addEventListener("click",()=>showCreateMode(true));
-  $("cancel-specialist-button")?.addEventListener("click",()=>{showCreateMode(false);if(activeId)selectSpecialist(activeId);});
-  $("specialist-create-form")?.addEventListener("submit",async e=>{
-    e.preventDefault();setError("specialist-create-error","");
-    const form=new FormData(e.currentTarget);const button=$("create-specialist-button");button.disabled=true;
-    try{
-      const result=await api("/api/specialists",{method:"POST",body:JSON.stringify(Object.fromEntries(form.entries()))});
-      if(!result.ok)throw new Error(result.error||t("create_error"));
-      specialists.push(result.specialist);activeId=result.specialist.id;
-      await selectSpecialist(activeId);showWorkspaceTab("chat");
-    }catch(err){setError("specialist-create-error",err.message||t("create_error"));}
-    finally{button.disabled=false;}
-  });
-  $("library-form")?.addEventListener("submit",async e=>{
-    e.preventDefault();if(!activeId)return;
-    const form=new FormData(e.currentTarget);const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
-    try{
-      const result=await api(`/api/specialists/${activeId}/library`,{method:"POST",body:JSON.stringify(Object.fromEntries(form.entries()))});
-      if(!result.ok)throw new Error(result.error||t("library_error"));
-      e.currentTarget.reset();await selectSpecialist(activeId);
-    }catch(err){setError("chat-error",err.message||t("library_error"));}
-    finally{button.disabled=false;}
-  });
+  function renderSpecialistList(){const host=$("specialist-list");if(!host)return;host.replaceChildren();if(!specialists.length){host.append(node("div","specialist-list-empty",t("no_specialists")));return;}specialists.forEach(s=>{const b=node("button","specialist-list-item"+(s.id===activeId?" active":""),s.name);b.type="button";b.onclick=()=>selectSpecialist(s.id);host.append(b);});}
+  function showCreateMode(show){$("specialist-create-panel").hidden=!show;$("specialist-layout").hidden=show||!specialists.length;const c=$("cancel-specialist-button");if(c)c.hidden=!specialists.length;if(show){$("specialist-create-form").reset();setError("specialist-create-error","");}}
+  async function selectSpecialist(id){activeId=id;try{activeData=await api(`/api/specialists/${encodeURIComponent(id)}`);showCreateMode(false);const s=activeData.specialist;$("active-specialist-name").textContent=s.name;$("active-specialist-purpose").textContent=s.purpose;$("active-specialist-model").textContent=s.base_model;
+      activeChatId=activeData.active_chat_id||activeData.chats?.[0]?.id||null;renderSpecialistList();renderConversations();renderLibrary();renderLearnSources();fillProfile();if(activeChatId)await selectChat(activeChatId);else renderChat();
+    }catch(e){setError("chat-error",e.message);}}
+  function renderConversations(){const host=$("conversation-list");if(!host||!activeData)return;host.replaceChildren();const chats=activeData.chats||[];if(!chats.length){host.append(node("div","chat-empty",t("no_chats")));return;}chats.forEach(c=>{const row=node("div","conversation-row"+(c.id===activeChatId?" active":""));const b=node("button","conversation-select",c.title);b.type="button";b.onclick=()=>selectChat(c.id);const del=node("button","conversation-delete","×");del.type="button";del.title=t("delete_chat");del.onclick=async()=>{if(!confirm(t("confirm_delete_chat")))return;try{await api(`/api/specialists/${activeId}/chats/${c.id}`,{method:"DELETE"});await selectSpecialist(activeId);}catch(e){setError("chat-error",e.message);}};row.append(b,del);host.append(row);});}
+  async function selectChat(id){activeChatId=id;try{const d=await api(`/api/specialists/${activeId}/chats/${id}`);activeData.messages=d.messages||[];$("active-chat-title").textContent=d.chat.title;renderConversations();renderChat();}catch(e){setError("chat-error",e.message);}}
+  function renderChat(){const host=$("chat-messages");if(!host||!activeData)return;host.replaceChildren();const msgs=activeData.messages||[];if(!msgs.length){host.append(node("div","chat-empty",t("chat_empty")));return;}msgs.forEach(m=>{const bubble=node("article",`chat-message ${m.role==="user"?"from-user":"from-assistant"}`);bubble.append(node("div","chat-message-role",m.role==="user"?t("user"):t("assistant")),node("div","chat-message-content",m.content));host.append(bubble);});host.scrollTop=host.scrollHeight;}
+  function renderLibrary(){const host=$("library-list");if(!host||!activeData)return;host.replaceChildren();const entries=activeData.library||[];$("library-count").textContent=`${entries.length} ${t("resource_count")}`;const q=($("library-search")?.value||"").toLowerCase();const found=entries.filter(x=>`${x.title} ${x.category} ${x.content} ${x.applicability_version||""}`.toLowerCase().includes(q));if(!found.length){host.append(node("div","library-empty",t("resource_empty")));return;}found.forEach(e=>{const card=node("article","library-entry"),head=node("div","library-entry-head"),meta=node("span",`reliability-chip reliability-${e.reliability||"unverified"}`,e.reliability_label||e.reliability||"Unverified"),del=node("button","library-delete",t("delete"));del.type="button";del.onclick=async()=>{if(!confirm(t("confirm_delete")))return;try{await api(`/api/specialists/${activeId}/library/${e.id}`,{method:"DELETE"});await selectSpecialist(activeId);}catch(err){setError("chat-error",err.message);}};head.append(meta,del);card.append(head,node("h4","",e.title));if(e.applicability_version)card.append(node("div","library-version",`${e.applicability_version} · ${e.version_source==="detected_from_source_text"?(lang==="fr"?"version détectée":"detected version"):(lang==="fr"?"version déclarée":"declared version")}`));if(e.source_url){const a=node("a","library-source",e.source_url);a.href=e.source_url;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}card.append(node("p","library-entry-content",e.content));host.append(card);});}
+  function renderLearnSources(){const host=$("learn-source-list");if(!host||!activeData)return;host.replaceChildren();(activeData.learn_sources||[]).forEach(s=>{const card=node("article","library-entry"),head=node("div","library-entry-head");head.append(node("span",`reliability-chip reliability-${s.reliability}`,s.reliability),node("span","library-version",s.status));card.append(head,node("h4","",s.title));if(s.applicability_version)card.append(node("p","library-version",s.applicability_version));const a=node("a","library-source",s.url);a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";card.append(a);host.append(card);});}
+  function fillProfile(){if(!activeData)return;const s=activeData.specialist,form=$("profile-form");for(const [k,v] of Object.entries(s))if(form.elements[k])form.elements[k].value=v||"";const meta=$("profile-meta");meta.replaceChildren(node("p","profile-footnote",`${t("base_model")}: ${s.base_model} · ${t("created")}: ${new Date(s.created_at*1000).toLocaleString(lang==="fr"?"fr-FR":"en-US")}`),node("p","profile-footnote",t("resource_hint")));}
+  document.querySelectorAll(".workspace-tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".workspace-tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".workspace-panel").forEach(x=>x.classList.toggle("active",x.id===`workspace-${b.dataset.workspaceTab}`));}));
+  $("new-specialist-button")?.addEventListener("click",()=>showCreateMode(true));$("cancel-specialist-button")?.addEventListener("click",()=>{showCreateMode(false);if(activeId)selectSpecialist(activeId);});
+  $("specialist-create-form")?.addEventListener("submit",async e=>{e.preventDefault();const b=$("create-specialist-button");b.disabled=true;setError("specialist-create-error","");try{const r=await api("/api/specialists",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries()))});if(!r.ok)throw Error(r.error||t("create_error"));specialists.push(r.specialist);activeId=r.specialist.id;await selectSpecialist(activeId);document.querySelector('[data-workspace-tab="chat"]').click();}catch(err){setError("specialist-create-error",err.message);}finally{b.disabled=false;}});
+  $("new-chat-button")?.addEventListener("click",async()=>{try{const r=await api(`/api/specialists/${activeId}/chats`,{method:"POST",body:JSON.stringify({title:t("new_chat_title")})});activeData.chats.unshift(r.chat);await selectChat(r.chat.id);}catch(e){setError("chat-error",e.message);}});
+  $("rename-chat-button")?.addEventListener("click",async()=>{if(!activeChatId)return;const current=$("active-chat-title").textContent;const title=prompt(t("rename_prompt"),current);if(!title?.trim())return;try{const r=await api(`/api/specialists/${activeId}/chats/${activeChatId}`,{method:"PATCH",body:JSON.stringify({title:title.trim()})});const c=activeData.chats.find(x=>x.id===activeChatId);if(c)c.title=r.chat.title;$("active-chat-title").textContent=r.chat.title;renderConversations();}catch(e){setError("chat-error",e.message);}});
+  $("specialist-chat-form")?.addEventListener("submit",async e=>{e.preventDefault();if(!activeId||!activeChatId||busy)return;const input=$("chat-input"),message=input.value.trim();if(!message)return;busy=true;const b=$("chat-send");b.disabled=true;b.textContent=t("sending");setError("chat-error","");try{const r=await api(`/api/specialists/${activeId}/chats/${activeChatId}/messages`,{method:"POST",body:JSON.stringify({message})});if(!r.ok)throw Error(r.error||t("chat_error"));input.value="";await selectChat(activeChatId);const chat=activeData.chats.find(x=>x.id===activeChatId);if(chat){if(chat.title===t("new_chat_title")||chat.title==="General discussion"||chat.title==="New conversation")chat.title=message.slice(0,42);renderConversations();}}catch(err){setError("chat-error",err.message);}finally{busy=false;b.disabled=false;b.textContent=t("send");}});
+  $("library-form")?.addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;try{const r=await api(`/api/specialists/${activeId}/library`,{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries()))});if(!r.ok)throw Error(r.error||t("library_error"));e.currentTarget.reset();await selectSpecialist(activeId);}catch(err){setError("chat-error",err.message);}finally{b.disabled=false;}});
   $("library-search")?.addEventListener("input",renderLibrary);
-  $("specialist-chat-form")?.addEventListener("submit",async e=>{
-    e.preventDefault();if(!activeId||busy)return;
-    const input=$("chat-input"),message=input.value.trim();if(!message)return;
-    busy=true;setError("chat-error","");const button=$("chat-send");button.disabled=true;button.textContent=t("sending");
-    try{
-      const result=await api(`/api/specialists/${activeId}/chat`,{method:"POST",body:JSON.stringify({message})});
-      if(!result.ok)throw new Error(result.error||t("chat_error"));
-      input.value="";await selectSpecialist(activeId);
-    }catch(err){setError("chat-error",err.message||t("chat_error"));}
-    finally{busy=false;button.disabled=false;button.textContent=t("send");}
-  });
-  $("language")?.addEventListener("change",e=>{lang=e.target.value;applyText();});
-  applyText();
-  loadSpecialists();
-  window.addEventListener("checo:base-model-ready",loadSpecialists);
+  $("learn-link-form")?.addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;setError("learn-error","");try{const r=await api(`/api/specialists/${activeId}/learn`,{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries()))});if(!r.ok)throw Error(r.error||t("learn_error"));e.currentTarget.reset();await selectSpecialist(activeId);setError("learn-error",t("learn_success"));}catch(err){setError("learn-error",err.message);}finally{b.disabled=false;}});
+  $("learn-upload-form")?.addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;setError("learn-error","");try{const fd=new FormData(e.currentTarget);const response=await fetch(`/api/specialists/${activeId}/learn/upload`,{method:"POST",body:fd});const r=await response.json();if(!response.ok||!r.ok)throw Error(r.error||`HTTP ${response.status}`);e.currentTarget.reset();await selectSpecialist(activeId);setError("learn-error",t("upload_success"));}catch(err){setError("learn-error",err.message);}finally{b.disabled=false;}});
+  $("profile-form")?.addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;setError("profile-error","");try{const r=await api(`/api/specialists/${activeId}`,{method:"PUT",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries()))});if(!r.ok)throw Error(r.error||t("profile_error"));activeData.specialist=r.specialist;$("active-specialist-name").textContent=r.specialist.name;$("active-specialist-purpose").textContent=r.specialist.purpose;renderSpecialistList();setError("profile-error",t("profile_saved"));}catch(err){setError("profile-error",err.message);}finally{b.disabled=false;}});
+  $("language")?.addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("checo-language",lang);applyText();});
+  applyText();loadSpecialists();window.addEventListener("checo:base-model-ready",loadSpecialists);
 })();

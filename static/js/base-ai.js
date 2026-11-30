@@ -191,8 +191,8 @@
 
   const uninstallOllama = async () => {
     const message=tr(
-      "Uninstall Ollama from this server? Checo will no longer be able to run local models. Downloaded model data will be preserved on disk.",
-      "Désinstaller Ollama de ce serveur ? Checo ne pourra plus exécuter de modèles locaux. Les fichiers des modèles téléchargés seront conservés sur le disque."
+      "Uninstall Ollama from this server? This permanently deletes downloaded models and Ollama data. Checo specialists and libraries will remain.",
+      "Désinstaller Ollama de ce serveur ? Cela supprimera définitivement les modèles téléchargés et les données Ollama. Les spécialistes et bibliothèques Checo seront conservés."
     );
     if(!window.confirm(message)) return;
     const button=$("ollama-uninstall-button");
@@ -207,8 +207,8 @@
       autoSelectAfterPull=null;
       await load();
       setError(tr(
-        "Ollama was uninstalled. Downloaded model files were preserved on disk.",
-        "Ollama a été désinstallé. Les fichiers des modèles téléchargés ont été conservés sur le disque."
+        "Ollama, its downloaded models and its data were removed. You can reinstall it from the Dashboard.",
+        "Ollama, ses modèles téléchargés et ses données ont été supprimés. Tu peux le réinstaller depuis le tableau de bord."
       ));
     }catch(e){setError(e.message);}
     finally{

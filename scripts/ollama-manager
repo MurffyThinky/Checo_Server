@@ -4,7 +4,11 @@ ACTION="${1:-}"
 case "$ACTION" in
   install)
     if command -v ollama >/dev/null 2>&1; then
-      systemctl enable --now ollama
+      if systemctl cat ollama >/dev/null 2>&1; then
+        systemctl enable --now ollama
+      else
+        "$0" start
+      fi
       exit 0
     fi
     if systemctl is-active --quiet checo-ollama-install.service; then
@@ -44,22 +48,26 @@ UNIT
     systemctl enable --now ollama
     ;;
   uninstall)
-    if ! command -v ollama >/dev/null 2>&1 && [[ ! -f /etc/systemd/system/ollama.service ]]; then
-      echo "Ollama is already uninstalled."
-      exit 0
-    fi
+    # Capture a custom model directory from the active systemd unit before removing it.
+    CUSTOM_MODELS_DIR="$(systemctl show ollama -p Environment --value 2>/dev/null | sed -n 's/.*OLLAMA_MODELS=\([^ ]*\).*/\1/p' | tr -d '"')"
     systemctl disable --now ollama 2>/dev/null || true
+    systemctl stop ollama 2>/dev/null || true
+    pkill -x ollama 2>/dev/null || true
+    systemctl stop checo-ollama-install.service 2>/dev/null || true
     rm -f /etc/systemd/system/ollama.service /usr/lib/systemd/system/ollama.service /lib/systemd/system/ollama.service
+    rm -rf /etc/systemd/system/ollama.service.d /etc/ollama
     systemctl daemon-reload
     systemctl reset-failed ollama 2>/dev/null || true
-    OLLAMA_BIN="$(command -v ollama || true)"
-    if [[ -n "$OLLAMA_BIN" && "$OLLAMA_BIN" == /usr/local/bin/ollama ]]; then
-      rm -f "$OLLAMA_BIN"
-    fi
-    # Keep model files on disk: deleting Ollama must not silently erase large user downloads.
-    if id ollama >/dev/null 2>&1; then userdel ollama 2>/dev/null || true; fi
+    # Remove the executable regardless of which standard installer path was used.
+    for bin in /usr/local/bin/ollama /usr/bin/ollama /bin/ollama; do rm -f "$bin"; done
+    # Remove model blobs, manifests, caches and Ollama's service account data.
+    rm -rf /usr/share/ollama /usr/local/lib/ollama /usr/local/share/ollama /var/lib/ollama /var/cache/ollama /var/tmp/ollama /root/.ollama /home/ollama/.ollama
+    if [[ -n "$CUSTOM_MODELS_DIR" && "$CUSTOM_MODELS_DIR" == /* && "$CUSTOM_MODELS_DIR" != "/" ]]; then rm -rf -- "$CUSTOM_MODELS_DIR"; fi
+    if [[ -d /home ]]; then find /home -mindepth 2 -maxdepth 2 -type d -name .ollama -prune -exec rm -rf {} +; fi
+    if id ollama >/dev/null 2>&1; then userdel -r ollama 2>/dev/null || true; fi
     if getent group ollama >/dev/null 2>&1; then groupdel ollama 2>/dev/null || true; fi
-    echo "Ollama service and executable removed. Downloaded model data was preserved."
+    rm -f /tmp/checo-ollama-install.sh /var/lib/checo/ollama-install.json /var/lib/checo/ollama-install.log
+    echo "Ollama, its service account, downloaded models and local data have been removed."
     ;;
   *)
     echo "Unsupported action." >&2
