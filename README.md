@@ -1,8 +1,8 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.3**.
+Serveur web Checo pour Debian. Version **0.1.4**.
 
-## Nouveautés 0.1.3
+## Nouveautés 0.1.4
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
 - Administration : `status`, `start`, `stop`, `restart`, `logs`, `info`, `version`.
 - `checo update` récupère la branche `main` du dépôt GitHub, installe la version publiée et redémarre le service.
@@ -57,7 +57,7 @@ Avec VirtualBox en NAT, configurez une redirection TCP du port hôte 8765 vers l
 
 ## Mise à jour depuis une installation 0.1.1 existante
 
-Une fois les fichiers 0.1.3 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
+Une fois les fichiers 0.1.4 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
 
 ```bash
 git pull --ff-only
@@ -70,7 +70,7 @@ Cette étape installe la commande `checo`. Ensuite, les mises à jour suivantes 
 checo update
 ```
 
-Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.3, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
+Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.4, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
 
 ## Dépannage
 
@@ -109,4 +109,12 @@ rm -rf /opt/checo
 
 Les données de `/var/lib/checo` et la configuration `/etc/checo` sont conservées.
 
-Version : `0.1.3`
+Version : `0.1.4`
+
+
+## Version 0.1.4
+
+- Replaced the header mark with a white, single-colour seated-cat silhouette.
+- Reduced system status polling to once every 10 seconds to limit monitoring overhead.
+- Added browser-side CPU and RAM usage history charts, retaining up to 10 minutes of samples.
+- Added a GPU usage history chart when GPU telemetry is available; virtualized or unsupported GPUs are clearly reported as unavailable.

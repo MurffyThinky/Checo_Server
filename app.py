@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).resolve().parent
 MARKER = Path(os.getenv("CHECO_INSTALL_MARKER", "/var/lib/checo/installed"))
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 app = FastAPI(title="Checo Server", version=VERSION)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
