@@ -1,5 +1,5 @@
 from __future__ import annotations
-import os, platform, shutil, socket, subprocess, time
+import json, os, platform, shutil, socket, subprocess, threading, time, urllib.error, urllib.request
 from pathlib import Path
 import psutil
 from fastapi import FastAPI
@@ -8,12 +8,116 @@ from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).resolve().parent
 MARKER = Path(os.getenv("CHECO_INSTALL_MARKER", "/var/lib/checo/installed"))
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 app = FastAPI(title="Checo Server", version=VERSION)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 # Initialise le compteur CPU non bloquant ; les appels suivants mesurent depuis ce point.
 psutil.cpu_percent(interval=None)
+
+
+DATA_DIR = Path(os.getenv("CHECO_DATA_DIR", "/var/lib/checo"))
+OLLAMA_STATE_FILE = DATA_DIR / "ollama-install.json"
+BASE_MODEL_FILE = DATA_DIR / "base-model.json"
+PULL_STATE_FILE = DATA_DIR / "model-pull.json"
+OLLAMA_URL = "http://127.0.0.1:11434"
+OLLAMA_MANAGER = "/usr/local/lib/checo/ollama-manager"
+
+# Catalogue volontairement limitée aux modèles Qwen3 vérifiés dans la bibliothèque Ollama.
+MODEL_CATALOG = [
+    {"name": "qwen3:0.6b", "parameters": "0.6B", "size": "523 MB", "min_ram_gb": 3, "min_available_ram_gb": 1, "min_logical_cores": 2,
+     "description": "Very small model — useful for testing local inference.", "description_fr": "Très petit modèle, pratique pour tester l’inférence locale."},
+    {"name": "qwen3:1.7b", "parameters": "1.7B", "size": "1.4 GB", "min_ram_gb": 6, "min_available_ram_gb": 2.5, "min_logical_cores": 4,
+     "description": "Small general-purpose model with a useful balance of size and capability.", "description_fr": "Petit modèle polyvalent, bon compromis entre taille et capacités."},
+    {"name": "qwen3:4b", "parameters": "4B", "size": "2.5 GB", "min_ram_gb": 10, "min_available_ram_gb": 5, "min_logical_cores": 6,
+     "description": "Mid-sized model for more demanding tasks.", "description_fr": "Modèle intermédiaire pour des tâches plus exigeantes."},
+    {"name": "qwen3:8b", "parameters": "8B", "size": "5.2 GB", "min_ram_gb": 16, "min_available_ram_gb": 8, "min_logical_cores": 8,
+     "description": "More capable model requiring substantially more memory.", "description_fr": "Modèle plus capable, nécessitant nettement plus de mémoire."},
+    {"name": "qwen3:14b", "parameters": "14B", "size": "9.3 GB", "min_ram_gb": 24, "min_available_ram_gb": 14, "min_logical_cores": 12,
+     "description": "Large model intended for high-memory machines.", "description_fr": "Modèle volumineux destiné aux machines disposant de beaucoup de mémoire."},
+]
+MODEL_NAMES = {item["name"] for item in MODEL_CATALOG}
+_pull_lock = threading.Lock()
+_pull_thread = None
+
+def _read_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return default
+
+def _write_json(path: Path, value):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    temp.replace(path)
+
+def _ollama_tags():
+    try:
+        req = urllib.request.Request(f"{OLLAMA_URL}/api/tags", headers={"Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=2) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        return payload.get("models", [])
+    except (OSError, urllib.error.URLError, ValueError, TimeoutError):
+        return None
+
+def _ollama_installed():
+    return shutil.which("ollama") is not None
+
+def _ollama_service_active():
+    try:
+        result = subprocess.run(["systemctl", "is-active", "--quiet", "ollama"], timeout=2)
+        return result.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+def _gpu_vram_total_gb():
+    values = [g.get("vram_total_mb") for g in gpu_info() if g.get("vram_total_mb")]
+    return max(values) / 1024 if values else 0
+
+def _recommend_model():
+    mem = psutil.virtual_memory()
+    total_gb = mem.total / (1024 ** 3)
+    available_gb = mem.available / (1024 ** 3)
+    vram_gb = _gpu_vram_total_gb()
+    logical_cores = psutil.cpu_count(logical=True) or 1
+    # La recommandation reste conservatrice : la RAM système doit pouvoir absorber
+    # le modèle si le GPU n'est pas exploitable (cas fréquent dans une VM).
+    eligible = [m for m in MODEL_CATALOG
+                if total_gb >= m["min_ram_gb"] and available_gb >= m["min_available_ram_gb"]
+                and logical_cores >= m["min_logical_cores"]]
+    recommended = eligible[-1]["name"] if eligible else MODEL_CATALOG[0]["name"]
+    # Aucune recommandation ne dépasse la RAM système détectée : le GPU n'est
+    # utilisé comme accélérateur potentiel que lorsqu'une VRAM réelle est détectée.
+    return {"recommended_model": recommended, "total_ram_gb": round(total_gb, 1),
+             "available_ram_gb": round(available_gb, 1), "gpu_vram_gb": round(vram_gb, 1),
+            "logical_cores": logical_cores,
+            "reason": "Recommendation based on detected system RAM, available RAM, logical CPU cores and dedicated GPU VRAM."}
+
+def _pull_model_worker(model: str):
+    state = {"running": True, "model": model, "status": "Starting download", "completed": 0, "total": None, "error": None}
+    _write_json(PULL_STATE_FILE, state)
+    try:
+        body = json.dumps({"model": model, "stream": True}).encode("utf-8")
+        req = urllib.request.Request(f"{OLLAMA_URL}/api/pull", data=body,
+                                    headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=60) as response:
+            for raw_line in response:
+                if not raw_line.strip():
+                    continue
+                item = json.loads(raw_line.decode("utf-8"))
+                state["status"] = item.get("status", state["status"])
+                if item.get("total") is not None:
+                    state["total"] = item["total"]
+                if item.get("completed") is not None:
+                    state["completed"] = item["completed"]
+                _write_json(PULL_STATE_FILE, state)
+        state.update({"running": False, "status": "success", "completed": state.get("total") or state.get("completed")})
+        _write_json(PULL_STATE_FILE, state)
+    except Exception as exc:
+        state.update({"running": False, "status": "failed", "error": str(exc)})
+        _write_json(PULL_STATE_FILE, state)
+
 
 def network_addresses():
     result = set()
@@ -91,3 +195,90 @@ async def status():
                     "used_bytes": disk.used, "usage_percent": round(disk.used / disk.total * 100, 1) if disk.total else 0},
         "gpus": gpu_info()
     }
+
+
+@app.get("/api/ollama/status")
+async def ollama_status():
+    tags = _ollama_tags()
+    selected = _read_json(BASE_MODEL_FILE, {}).get("model")
+    install_state = _read_json(OLLAMA_STATE_FILE, {})
+    pull_state = _read_json(PULL_STATE_FILE, {"running": False, "status": "idle"})
+    models = [{"name": m.get("name"), "size": m.get("size"),
+               "parameter_size": (m.get("details") or {}).get("parameter_size"),
+               "quantization": (m.get("details") or {}).get("quantization_level")}
+              for m in (tags or [])]
+    installed_names = {m["name"] for m in models if m.get("name")}
+    selected_installed = selected in installed_names if selected else False
+    return {"installed": _ollama_installed(), "running": tags is not None,
+            "service_active": _ollama_service_active(), "version": install_state.get("version"),
+            "installation": install_state, "models": models, "selected_model": selected if selected_installed else None,
+            "selected_model_installed": selected_installed, "pull": pull_state}
+
+@app.get("/api/ollama/catalog")
+async def ollama_catalog():
+    recommendation = _recommend_model()
+    return {"models": MODEL_CATALOG, **recommendation}
+
+@app.post("/api/ollama/install")
+async def install_ollama():
+    if _ollama_installed():
+        return {"ok": True, "already_installed": True, "message": "Ollama is already installed."}
+    if not Path(OLLAMA_MANAGER).is_file():
+        return {"ok": False, "error": "Ollama installation helper is missing. Update or reinstall Checo."}
+    try:
+        result = subprocess.run(["sudo", "-n", OLLAMA_MANAGER, "install"],
+                                capture_output=True, text=True, timeout=15, check=False)
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout or "Privileged installation helper failed.").strip()
+            return {"ok": False, "error": detail}
+        return {"ok": True, "message": "Ollama installation has been started."}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"ok": False, "error": str(exc)}
+
+@app.post("/api/ollama/start")
+async def start_ollama():
+    if not Path(OLLAMA_MANAGER).is_file():
+        return {"ok": False, "error": "Ollama management helper is missing. Update or reinstall Checo."}
+    try:
+        result = subprocess.run(["sudo", "-n", OLLAMA_MANAGER, "start"],
+                                capture_output=True, text=True, timeout=15, check=False)
+        if result.returncode != 0:
+            return {"ok": False, "error": (result.stderr or result.stdout or "Could not start Ollama.").strip()}
+        return {"ok": True, "message": "Ollama service start requested."}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"ok": False, "error": str(exc)}
+
+@app.post("/api/ollama/pull")
+async def pull_ollama_model(payload: dict):
+    global _pull_thread
+    model = payload.get("model")
+    if model not in MODEL_NAMES:
+        return {"ok": False, "error": "Model is not in the supported catalogue."}
+    if _ollama_tags() is None:
+        return {"ok": False, "error": "Ollama API is not reachable."}
+    with _pull_lock:
+        current = _read_json(PULL_STATE_FILE, {})
+        if current.get("running"):
+            return {"ok": False, "error": "A model download is already running."}
+        _pull_thread = threading.Thread(target=_pull_model_worker, args=(model,), daemon=True)
+        _pull_thread.start()
+    return {"ok": True, "model": model}
+
+@app.post("/api/ollama/select")
+async def select_base_model(payload: dict):
+    model = payload.get("model")
+    if model not in MODEL_NAMES:
+        return {"ok": False, "error": "Model is not in the supported catalogue."}
+    tags = _ollama_tags()
+    installed = {m.get("name") for m in (tags or [])}
+    if model not in installed:
+        return {"ok": False, "error": "Download this model before selecting it."}
+    _write_json(BASE_MODEL_FILE, {"model": model, "selected_at": int(time.time())})
+    return {"ok": True, "selected_model": model}
+
+@app.get("/api/specialist/access")
+async def specialist_access():
+    selected = _read_json(BASE_MODEL_FILE, {}).get("model")
+    tags = _ollama_tags()
+    installed = {m.get("name") for m in (tags or [])}
+    return {"allowed": bool(selected and selected in installed), "selected_model": selected if selected in installed else None}

@@ -5,9 +5,9 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [[ $EUID -eq 0 ]] || { echo "Lancez en root ou avec sudo."; exit 1; }
 command -v apt-get >/dev/null || { echo "Debian/apt requis."; exit 1; }
 
-echo "[1/7] Prérequis"
+echo "[1/8] Prérequis"
 apt-get update
-apt-get install -y python3 python3-venv python3-pip git
+apt-get install -y python3 python3-venv python3-pip git curl sudo
 
 echo "[2/7] Utilisateur système"
 id "$APP" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --create-home --shell /usr/sbin/nologin "$APP"
@@ -21,7 +21,17 @@ cp -a "$SRC/static/." "$DIR/static/"
 find "$DIR/static" -type d -exec chmod 0755 {} +
 find "$DIR/static" -type f -exec chmod 0644 {} +
 
-echo "[4/7] Dépendances Python"
+echo "[4/8] Gestionnaire sécurisé Ollama"
+install -d -o root -g root -m 0755 /usr/local/lib/checo
+install -o root -g root -m 0755 "$SRC/scripts/ollama-manager" /usr/local/lib/checo/ollama-manager
+install -o root -g root -m 0755 "$SRC/scripts/ollama-install-worker" /usr/local/lib/checo/ollama-install-worker
+cat > /etc/sudoers.d/checo-ollama <<'SUDOERS'
+checo ALL=(root) NOPASSWD: /usr/local/lib/checo/ollama-manager install, /usr/local/lib/checo/ollama-manager start
+SUDOERS
+chmod 0440 /etc/sudoers.d/checo-ollama
+visudo -cf /etc/sudoers.d/checo-ollama
+
+echo "[5/8] Dépendances Python"
 python3 -m venv "$DIR/venv"
 "$DIR/venv/bin/pip" install --disable-pip-version-check -r "$DIR/requirements.txt"
 
@@ -29,7 +39,7 @@ touch "$DATA/installed"
 chown "$APP:$APP" "$DATA/installed"
 chmod 0640 "$DATA/installed"
 
-echo "[5/7] Configuration du dépôt et commande"
+echo "[6/8] Configuration du dépôt et commande"
 install -d -m 0755 /etc/checo
 if [[ ! -f /etc/checo/checo.conf ]]; then
   cat > /etc/checo/checo.conf <<'CONF'
@@ -41,7 +51,7 @@ CONF
 fi
 install -m 0755 "$SRC/checo" /usr/local/bin/checo
 
-echo "[6/7] Service systemd"
+echo "[7/8] Service systemd"
 cat > /etc/systemd/system/checo.service <<'UNIT'
 [Unit]
 Description=Checo Server
@@ -56,7 +66,8 @@ Environment=CHECO_INSTALL_MARKER=/var/lib/checo/installed
 ExecStart=/opt/checo/venv/bin/uvicorn app:app --host 0.0.0.0 --port 8765
 Restart=always
 RestartSec=3
-NoNewPrivileges=true
+# Autorise uniquement les deux actions sudo strictement listées dans sudoers.
+NoNewPrivileges=false
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=true
@@ -65,7 +76,7 @@ ReadWritePaths=/var/lib/checo
 WantedBy=multi-user.target
 UNIT
 
-echo "[7/7] Activation"
+echo "[8/8] Activation"
 systemctl daemon-reload
 systemctl enable checo
 systemctl restart checo

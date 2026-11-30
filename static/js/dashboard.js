@@ -3,11 +3,45 @@ const messages={
  en:{welcome:"Dashboard",nav_dashboard:"Dashboard",nav_specialist:"Specialist AI",specialist_title:"Specialist AI",specialist_subtitle:"Build and manage domain-specialized AI models",specialist_coming:"Workspace coming soon",specialist_description:"This section will be used to create, configure and manage specialized AI models from your own resources.",specialist_status:"Not available yet",average:"Average",usage_history:"Resource usage history",history_window:"Last 10 minutes · one sample every 10 seconds",cpu_usage_history:"CPU usage",ram_usage_history:"RAM usage",gpu_usage_history:"GPU usage",last_samples:"Recent samples",gpu_history_missing:"GPU usage data is not available on this machine.",subtitle:"Server instance · System dashboard",system_status:"System status",browser:"Browser interface",loaded:"Loaded",backend:"Backend / API",checking:"Checking…",installation:"Installation",network:"Server network",version:"Version",port:"Listening port",ip_addresses:"Detected IP address(es)",uptime:"Machine uptime",hardware_title:"Hardware & resources available for AI",cpu:"Processor (CPU)",cores:"Physical / logical cores",frequency:"Current frequency",usage:"Usage",ram:"System memory (RAM)",available:"Available",used:"Used",gpu:"Graphics card (GPU)",storage:"Storage",free_space:"Free space",used_space:"Used space",operating_system:"Operating system",architecture:"Architecture",live:"Live monitoring",connecting:"Connecting to server…",updated:"Updated at",backend_ok:"Accessible",backend_bad:"Unavailable",installed:"Installed",not_installed:"Not installed",network_ok:"Available",network_bad:"Check required",no_ip:"No IP detected",unavailable:"Unavailable",detecting:"Detecting…",gpu_missing:"No dedicated GPU detected or details unavailable. A virtual machine may not expose the physical GPU to Debian.",gpu_vram:"VRAM / load unavailable",gpu_vram_label:"VRAM",gpu_load:"GPU",source:"Source",refresh:"Resource monitoring · 10 s",lost:"Backend unavailable",physical:"Physical / logical cores"},
  fr:{welcome:"Tableau de bord",nav_dashboard:"Tableau de bord",nav_specialist:"Specialist AI",specialist_title:"Specialist AI",specialist_subtitle:"Créer et gérer des modèles d’IA spécialisés par domaine",specialist_coming:"Espace de travail bientôt disponible",specialist_description:"Cette section permettra de créer, configurer et gérer des modèles d’IA spécialisés à partir de vos propres ressources.",specialist_status:"Pas encore disponible",average:"Moyenne",subtitle:"Instance serveur · Tableau de bord système",system_status:"État du système",browser:"Interface navigateur",loaded:"Chargée",backend:"Backend / API",checking:"Vérification…",installation:"Installation",network:"Réseau serveur",version:"Version",port:"Port d'écoute",ip_addresses:"Adresse(s) IP détectée(s)",uptime:"Temps de fonctionnement machine",hardware_title:"Matériel et ressources disponibles pour l'IA",cpu:"Processeur (CPU)",cores:"Cœurs physiques / logiques",frequency:"Fréquence actuelle",usage:"Utilisation",ram:"Mémoire vive (RAM)",available:"Disponible",used:"Utilisée",gpu:"Carte graphique (GPU)",storage:"Stockage",free_space:"Espace libre",used_space:"Espace utilisé",operating_system:"Système d'exploitation",architecture:"Architecture",live:"Surveillance en direct",connecting:"Connexion au serveur…",updated:"Mis à jour à",backend_ok:"Accessible",backend_bad:"Inaccessible",installed:"Installé",not_installed:"Non installé",network_ok:"Disponible",network_bad:"À vérifier",no_ip:"Aucune IP détectée",unavailable:"Indisponible",detecting:"Détection…",gpu_missing:"Aucun GPU dédié détecté ou informations indisponibles. Une machine virtuelle peut ne pas exposer le GPU physique à Debian.",gpu_vram:"VRAM / charge indisponibles",gpu_vram_label:"VRAM",gpu_load:"GPU",source:"Source",refresh:"Surveillance des ressources · 10 s",usage_history:"Historique d’utilisation des ressources",history_window:"10 dernières minutes · un relevé toutes les 10 secondes",cpu_usage_history:"Utilisation CPU",ram_usage_history:"Utilisation RAM",gpu_usage_history:"Utilisation GPU",last_samples:"Derniers relevés",gpu_history_missing:"Les données d’utilisation GPU ne sont pas disponibles sur cette machine.",lost:"Backend indisponible",physical:"Cœurs physiques / logiques"}
 };
+Object.assign(messages.en, {
+ base_ai_title:"Base AI model", base_ai_subtitle:"Choose the local model that will power your Specialist AI workspace.",
+ ollama_engine:"Inference engine", ollama_install:"Install Ollama automatically", ollama_installing:"Installing Ollama…",
+ ollama_ready:"Ollama is ready", ollama_missing:"Ollama is not installed", ollama_offline:"Ollama is installed but its service is unavailable",
+ recommended:"Recommended for this machine", choose_model:"Choose a base model", download_model:"Download model",
+ downloading:"Downloading model…", select_model:"Use this model", selected:"Selected base model",
+ no_model:"No base model selected", specialist_locked:"Select and download a base model to unlock Specialist AI.",
+ model_catalog:"Available Qwen3 models", detected_ram:"Detected RAM", available_ram:"Available RAM",
+ detected_vram:"GPU VRAM", model_size:"Approx. download size", model_requirements:"Suggested minimum RAM",
+ download_progress:"Download progress", install_error:"Installation error", model_error:"Model operation failed",
+ installing_note:"Checo is installing Ollama in the background. This may take a few minutes.",
+ ollama_install_note:"Ollama will be installed on this Debian server. An internet connection is required.",
+ recommendation_note:"Recommendations are estimates. Actual speed depends on quantization, context length, CPU/GPU support and other running processes.",
+ loading:"Loading…", retry:"Refresh status", engine_not_ready:"Install and start Ollama before downloading a model.",
+ ready_for_specialist:"Base model configured — Specialist AI is unlocked."
+});
+Object.assign(messages.fr, {
+ base_ai_title:"Modèle IA de base", base_ai_subtitle:"Choisissez le modèle local qui alimentera votre espace Specialist AI.",
+ ollama_engine:"Moteur d'inférence", ollama_install:"Installer Ollama automatiquement", ollama_installing:"Installation d'Ollama…",
+ ollama_ready:"Ollama est opérationnel", ollama_missing:"Ollama n'est pas installé", ollama_offline:"Ollama est installé mais son service est indisponible",
+ recommended:"Recommandé pour cette machine", choose_model:"Choisir un modèle de base", download_model:"Télécharger le modèle",
+ downloading:"Téléchargement du modèle…", select_model:"Utiliser ce modèle", selected:"Modèle de base sélectionné",
+ no_model:"Aucun modèle de base sélectionné", specialist_locked:"Téléchargez et sélectionnez un modèle pour débloquer Specialist AI.",
+ model_catalog:"Modèles Qwen3 disponibles", detected_ram:"RAM détectée", available_ram:"RAM disponible",
+ detected_vram:"VRAM GPU", model_size:"Taille approximative", model_requirements:"RAM minimale indicative",
+ download_progress:"Progression du téléchargement", install_error:"Erreur d'installation", model_error:"Échec de l'opération sur le modèle",
+ installing_note:"Checo installe Ollama en arrière-plan. Cela peut prendre quelques minutes.",
+ ollama_install_note:"Ollama sera installé sur ce serveur Debian. Une connexion Internet est nécessaire.",
+ recommendation_note:"Les recommandations sont indicatives. Les performances dépendent aussi de la quantification, du contexte, du support CPU/GPU et des autres processus.",
+ loading:"Chargement…", retry:"Actualiser l'état", engine_not_ready:"Installez et démarrez Ollama avant de télécharger un modèle.",
+ ready_for_specialist:"Modèle de base configuré — Specialist AI est déverrouillé."
+});
 let lang=localStorage.getItem("checo-language")||"en";
 function t(key){return messages[lang][key]||key}
 function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});$("live-label").textContent=t("live");$("refresh-note").textContent=t("refresh");$("language").value=lang}
 $("language").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("checo-language",lang);applyLanguage();if(lastData)render(lastData)});
-function showPage(name){document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id===(name==="specialist"?"specialist-page":"dashboard-page")));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===name));}
+function showPage(name){
+ if(name==="specialist" && !window.checoBaseModelReady){name="dashboard";const notice=document.getElementById("base-ai-lock-notice");if(notice){notice.hidden=false;notice.textContent=t("specialist_locked")}}
+ document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id===(name==="specialist"?"specialist-page":"dashboard-page")));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===name));}
 document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.querySelector('.brand').addEventListener("click",e=>{e.preventDefault();showPage("dashboard")});
 window.addEventListener("hashchange",()=>showPage(location.hash==="#specialist-ai"?"specialist":"dashboard"));

@@ -23,6 +23,31 @@
 <main>
  <section id="dashboard-page" class="page-view active">
  <div class="page-head"><div><h1 data-i18n="welcome">Dashboard</h1><div class="subtitle" data-i18n="subtitle">Server instance · System dashboard</div></div><div class="updated" id="updated">Connecting to server…</div></div>
+
+ <section class="section panel base-ai-panel" id="base-ai-panel">
+  <div class="base-ai-heading">
+   <div><p class="section-title" data-i18n="base_ai_title">Base AI model</p><div class="base-ai-description" data-i18n="base_ai_subtitle">Choose the local model that will power your Specialist AI workspace.</div></div>
+   <span class="engine-badge pending" id="ollama-badge"><i class="dot"></i><span id="ollama-state-label">Checking Ollama…</span></span>
+  </div>
+  <div class="ollama-install-box" id="ollama-install-box">
+   <div class="install-copy"><div class="install-title" data-i18n="ollama_engine">Inference engine</div><div class="install-description" id="ollama-install-description" data-i18n="ollama_install_note">Ollama will be installed on this Debian server. An internet connection is required.</div></div>
+   <button class="primary-button" id="ollama-install-button" type="button" data-i18n="ollama_install">Install Ollama automatically</button>
+  </div>
+  <div class="ollama-install-progress" id="ollama-install-progress" hidden><span class="spinner"></span><span id="ollama-install-progress-text" data-i18n="installing_note">Checo is installing Ollama in the background. This may take a few minutes.</span></div>
+  <div class="base-ai-config" id="base-ai-config" hidden>
+   <div class="hardware-summary" id="hardware-summary"></div>
+   <div class="recommendation-banner"><div class="recommendation-icon"><span>✦</span></div><div class="recommendation-copy"><strong data-i18n="recommended">Recommended for this machine</strong><span id="recommendation-text">—</span></div><span class="recommendation-model" id="recommendation-model">—</span></div>
+   <div class="model-section-heading"><div><h2 data-i18n="model_catalog">Available Qwen3 models</h2><p data-i18n="recommendation_note">Recommendations are estimates.</p></div><button class="quiet-button" id="refresh-ollama" type="button" data-i18n="retry">Refresh status</button></div>
+   <div class="model-grid" id="model-grid"><div class="model-loading" data-i18n="loading">Loading…</div></div>
+   <div class="pull-progress-card" id="pull-progress-card" hidden>
+    <div class="pull-progress-head"><strong id="pull-progress-title">Downloading…</strong><span id="pull-progress-percent">0%</span></div>
+    <div class="progress-track"><i id="pull-progress-bar"></i></div><div class="pull-progress-status" id="pull-progress-status"></div>
+   </div>
+   <div class="selected-model-row" id="selected-model-row"><span data-i18n="no_model">No base model selected</span></div>
+   <div class="base-ai-lock" id="base-ai-lock-notice" hidden></div>
+  </div>
+  <div class="base-ai-error" id="base-ai-error" hidden></div>
+ </section>
  <section class="section panel">
   <div class="section-head"><p class="section-title" data-i18n="system_status">System status</p></div>
   <div class="status-grid">
@@ -50,13 +75,14 @@
    <div class="chart-card"><div class="chart-head"><div><div class="chart-title" data-i18n="gpu_usage_history">GPU usage</div><div class="chart-sub" data-i18n="last_samples">Recent samples</div></div><div class="chart-value" id="gpu-chart-value">—</div></div><div id="gpu-chart-wrap"><canvas id="gpu-chart" aria-label="GPU usage history"></canvas></div></div>
   </div>
  </section>
- <footer><span>Checo Server · v0.1.5</span><span id="refresh-note">Resource monitoring · 10 s</span></footer>
+ <footer><span>Checo Server · v0.1.6</span><span id="refresh-note">Resource monitoring · 10 s</span></footer>
 
  </section>
  <section id="specialist-page" class="page-view">
   <div class="page-head">
    <div><h1 data-i18n="specialist_title">Specialist AI</h1><div class="subtitle" data-i18n="specialist_subtitle">Build and manage domain-specialized AI models</div></div>
   </div>
+  <div class="specialist-gate-note" id="specialist-gate-note" data-i18n="specialist_locked">Select and download a base model to unlock Specialist AI.</div>
   <div class="placeholder-panel">
    <div class="placeholder-icon"><span>✳</span></div>
    <h2 data-i18n="specialist_coming">Workspace coming soon</h2>
@@ -65,4 +91,4 @@
   </div>
  </section>
 </main>
-<script src="/static/js/dashboard.js" defer></script></body></html>
+<script src="/static/js/dashboard.js" defer></script><script src="/static/js/base-ai.js" defer></script></body></html>

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+STATE="/var/lib/checo/ollama-install.json"
+LOG="/var/lib/checo/ollama-install.log"
+write_state() {
+  local status="$1" error="${2:-}"
+  python3 - "$STATE" "$status" "$error" <<'PY'
+import json,sys,time
+path,status,error=sys.argv[1:4]
+data={"status":status,"error":error or None,"updated_at":int(time.time())}
+with open(path+".tmp","w",encoding="utf-8") as f: json.dump(data,f)
+import os
+os.replace(path+".tmp",path)
+PY
+}
+mkdir -p /var/lib/checo
+exec >>"$LOG" 2>&1
+write_state installing
+trap 'code=$?; if [[ $code -ne 0 ]]; then write_state failed "Ollama installation failed. Check /var/lib/checo/ollama-install.log"; fi' EXIT
+echo "[Checo] Downloading the official Ollama installer..."
+curl -fsSL https://ollama.com/install.sh -o /tmp/checo-ollama-install.sh
+sh /tmp/checo-ollama-install.sh
+systemctl enable --now ollama
+ollama --version || true
+write_state installed
+trap - EXIT
+echo "[Checo] Ollama installation completed."

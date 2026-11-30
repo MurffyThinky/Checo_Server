@@ -1,8 +1,8 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.5**.
+Serveur web Checo pour Debian. Version **0.1.6**.
 
-## Nouveautés 0.1.5
+## Nouveautés 0.1.6
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
 - Administration : `status`, `start`, `stop`, `restart`, `logs`, `info`, `version`.
 - `checo update` récupère la branche `main` du dépôt GitHub, installe la version publiée et redémarre le service.
@@ -60,7 +60,7 @@ Avec VirtualBox en NAT, configurez une redirection TCP du port hôte 8765 vers l
 
 ## Mise à jour depuis une installation 0.1.1 existante
 
-Une fois les fichiers 0.1.5 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
+Une fois les fichiers 0.1.6 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
 
 ```bash
 git pull --ff-only
@@ -73,7 +73,7 @@ Cette étape installe la commande `checo`. Ensuite, les mises à jour suivantes 
 checo update
 ```
 
-Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.5, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
+Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.6, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
 
 ## Dépannage
 
@@ -112,10 +112,10 @@ rm -rf /opt/checo
 
 Les données de `/var/lib/checo` et la configuration `/etc/checo` sont conservées.
 
-Version : `0.1.5`
+Version : `0.1.6`
 
 
-## Version 0.1.5
+## Version 0.1.6
 
 - Replaced the header mark with a white, single-colour seated-cat silhouette.
 - Reduced system status polling to once every 10 seconds to limit monitoring overhead.
@@ -123,10 +123,32 @@ Version : `0.1.5`
 - Added a GPU usage history chart when GPU telemetry is available; virtualized or unsupported GPUs are clearly reported as unavailable.
 
 
-## Version 0.1.5
+## Version 0.1.6
 
 - Uses the supplied Checo SVG logo in the dashboard and as the browser favicon.
 - Refines the dashboard layout and navigation.
 - Adds a dedicated Specialist AI placeholder page for future development.
 - Renames the main page to Dashboard / Tableau de bord.
 - Displays the average CPU, RAM and GPU usage across the samples currently held in the browser chart history.
+
+
+## Base AI and Ollama
+
+Checo Server 0.1.6 adds a Base AI manager to the Dashboard.
+
+- Ollama can be installed from the web interface on Debian.
+- Checo recommends a Qwen3 model based on detected RAM and GPU VRAM.
+- Supported starter models: `qwen3:0.6b`, `qwen3:1.7b`, `qwen3:4b`, `qwen3:8b`, and `qwen3:14b`.
+- Model downloads show progress and are performed through the local Ollama API.
+- Specialist AI navigation is unlocked after a downloaded base model is selected.
+
+Ollama references:
+- Official Linux installation: https://ollama.com/download/linux
+- Qwen3 model library: https://ollama.com/library/qwen3
+- Local API documentation: https://docs.ollama.com/api
+
+The first Checo installation/update still requires an administrator to run the installer. After that, Ollama installation and model management are available in the web dashboard.
+
+Ollama installation downloads and executes the official Linux installer from `https://ollama.com/install.sh`; the Debian server therefore needs internet access. Checo uses a root-owned helper and a restricted sudoers rule for the install/start actions. Do not expose the Checo web interface directly to an untrusted public network.
+
+Model recommendations are estimates, not performance guarantees. Actual memory use depends on quantization, context length, concurrent workloads, and CPU/GPU support.

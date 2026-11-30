@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ACTION="${1:-}"
+case "$ACTION" in
+  install)
+    if command -v ollama >/dev/null 2>&1; then
+      systemctl enable --now ollama
+      exit 0
+    fi
+    if systemctl is-active --quiet checo-ollama-install.service; then
+      echo "Ollama installation is already running."
+      exit 0
+    fi
+    systemd-run --quiet --unit=checo-ollama-install --collect \
+      /usr/local/lib/checo/ollama-install-worker
+    ;;
+  start)
+    command -v ollama >/dev/null 2>&1 || { echo "Ollama is not installed."; exit 1; }
+    systemctl enable --now ollama
+    ;;
+  *)
+    echo "Unsupported action." >&2
+    exit 2
+    ;;
+esac
