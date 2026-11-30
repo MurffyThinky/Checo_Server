@@ -1,12 +1,15 @@
 # Checo Server
 
-Serveur web Checo pour Debian. Version **0.1.2**.
+Serveur web Checo pour Debian. Version **0.1.3**.
 
-## Nouveautés 0.1.2
+## Nouveautés 0.1.3
 - Commande système `checo` utilisable depuis n'importe quel dossier SSH.
 - Administration : `status`, `start`, `stop`, `restart`, `logs`, `info`, `version`.
 - `checo update` récupère la branche `main` du dépôt GitHub, installe la version publiée et redémarre le service.
 - Sauvegarde locale de `/opt/checo` avant mise à jour et restauration en cas d'échec d'installation ou de démarrage.
+- Tableau de bord modernisé, plus lisible et responsive.
+- Sélecteur de langue français / anglais, anglais par défaut.
+- Surveillance des ressources rafraîchie chaque seconde ; mesure CPU non bloquante.
 - URL du dépôt et branche configurables dans `/etc/checo/checo.conf`.
 
 ## Installation Debian 12/13
@@ -54,7 +57,7 @@ Avec VirtualBox en NAT, configurez une redirection TCP du port hôte 8765 vers l
 
 ## Mise à jour depuis une installation 0.1.1 existante
 
-Une fois les fichiers 0.1.2 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
+Une fois les fichiers 0.1.3 publiés sur la branche `main`, mettez à jour une seule fois manuellement depuis le dossier local du dépôt :
 
 ```bash
 git pull --ff-only
@@ -67,7 +70,7 @@ Cette étape installe la commande `checo`. Ensuite, les mises à jour suivantes 
 checo update
 ```
 
-Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.2, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
+Si l'installation initiale 0.1.1 ne conserve pas de dépôt Git local, ne lancez pas `git pull` depuis `/root` : la commande doit être exécutée dans le dossier cloné. Pour la migration 0.1.3, clonez le dépôt dans un dossier de travail, puis lancez `install.sh`.
 
 ## Dépannage
 
@@ -106,4 +109,4 @@ rm -rf /opt/checo
 
 Les données de `/var/lib/checo` et la configuration `/etc/checo` sont conservées.
 
-Version : `0.1.2`
+Version : `0.1.3`

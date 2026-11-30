@@ -1,48 +1,93 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checo Server</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checo Server</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#202124;color:#e8e8e8}
-header{height:62px;padding:0 25px;display:flex;align-items:center;background:#242629;border-bottom:1px solid #383a3d}.brand{font-weight:650}.brand small{color:#888b91;font-weight:400;margin-left:7px}
-main{max-width:1050px;margin:auto;padding:36px 25px 55px}.heading{display:flex;justify-content:space-between;gap:15px;margin-bottom:24px}h1{font-size:22px;font-weight:560;margin:0}h2{font-size:13px;margin:0 0 13px}.muted{color:#92959b;font-size:12px}
-.panel{border:1px solid #3b3d41;background:#25272a;border-radius:9px;padding:19px;margin-bottom:14px}.panel-title{color:#aeb1b7;font-size:11px;text-transform:uppercase;letter-spacing:.09em;margin:0 0 15px}
-.statuses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.status,.hardware{background:#2b2d31;border:1px solid #3b3d41;border-radius:7px;padding:13px;min-width:0}.status{min-height:74px}.status-label{color:#a7aab0;font-size:11px;margin-bottom:9px}.status-value{display:flex;align-items:center;gap:8px;font-size:13px}.dot{width:7px;height:7px;border-radius:50%;background:#777}.ok .dot{background:#70bd8b}.bad .dot{background:#d47777}.warn .dot{background:#d5ad68}
-.details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.detail,.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #383a3d;padding:10px 0;font-size:12px}.detail span:first-child,.metric span{color:#999da4}.detail span:last-child,.metric strong{text-align:right;overflow-wrap:anywhere}.hardware-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hardware{padding:15px}.hardware h2{margin-bottom:13px}.hardware-name{font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin-bottom:10px}.metric{border:0;padding:5px 0;font-size:11px}.metric strong{color:#e2e3e5;font-weight:550}.bar{height:5px;background:#414349;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#9297a1;width:0}.empty{font-size:12px;color:#a7aab0;line-height:1.5}
-footer{display:flex;justify-content:space-between;margin-top:18px;color:#777b82;font-size:11px}
-@media(max-width:700px){.statuses{grid-template-columns:repeat(2,1fr)}.hardware-grid,.details{grid-template-columns:1fr}}@media(max-width:420px){.statuses{grid-template-columns:1fr}.heading{flex-direction:column}}
-</style></head><body>
-<header><div class="brand">CHECO <small>SERVER</small></div></header><main>
-<div class="heading"><div><h1>Bienvenue sur Checo</h1><div class="muted" style="margin-top:7px">Instance serveur · Tableau de contrôle</div></div><div class="muted" id="updated">Connexion au serveur…</div></div>
-<section class="panel"><p class="panel-title">État du système</p><div class="statuses">
-<div class="status ok" id="interface"><div class="status-label">Interface navigateur</div><div class="status-value"><i class="dot"></i><b>Chargée</b></div></div>
-<div class="status warn" id="backend"><div class="status-label">Backend / API</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
-<div class="status warn" id="installation"><div class="status-label">Installation</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div>
-<div class="status warn" id="network"><div class="status-label">Réseau serveur</div><div class="status-value"><i class="dot"></i><b>Vérification…</b></div></div></div>
-<div class="details"><div><div class="detail"><span>Version</span><span id="version">—</span></div><div class="detail"><span>Port d'écoute</span><span id="port">—</span></div></div>
-<div><div class="detail"><span>Adresse(s) IP détectée(s)</span><span id="addresses">—</span></div><div class="detail"><span>Temps de fonctionnement machine</span><span id="uptime">—</span></div></div></div></section>
-<section class="panel"><p class="panel-title">Matériel et ressources disponibles pour l'IA</p><div class="hardware-grid">
-<div class="hardware"><h2>Processeur (CPU)</h2><div class="hardware-name" id="cpu-name">Détection…</div><div class="metric"><span>Cœurs physiques / logiques</span><strong id="cpu-cores">—</strong></div><div class="metric"><span>Fréquence actuelle</span><strong id="cpu-frequency">—</strong></div><div class="metric"><span>Utilisation</span><strong id="cpu-usage">—</strong></div><div class="bar"><i id="cpu-bar"></i></div></div>
-<div class="hardware"><h2>Mémoire vive (RAM)</h2><div class="hardware-name" id="ram-total">Détection…</div><div class="metric"><span>Disponible</span><strong id="ram-available">—</strong></div><div class="metric"><span>Utilisée</span><strong id="ram-used">—</strong></div><div class="metric"><span>Utilisation</span><strong id="ram-usage">—</strong></div><div class="bar"><i id="ram-bar"></i></div></div>
-<div class="hardware"><h2>Carte graphique (GPU)</h2><div id="gpu-list" class="empty">Détection…</div></div>
-<div class="hardware"><h2>Stockage</h2><div class="hardware-name" id="disk-total">Détection…</div><div class="metric"><span>Espace libre</span><strong id="disk-free">—</strong></div><div class="metric"><span>Espace utilisé</span><strong id="disk-used">—</strong></div><div class="metric"><span>Utilisation</span><strong id="disk-usage">—</strong></div><div class="bar"><i id="disk-bar"></i></div></div></div>
-<div class="details"><div class="detail"><span>Système</span><span id="os">—</span></div><div class="detail"><span>Architecture</span><span id="architecture">—</span></div></div>
-<div class="muted" style="margin-top:12px">Données détectées sur Debian · Actualisation automatique toutes les 10 secondes.</div></section>
-<footer><span>Checo Server · Prototype 0.1.2</span><span>Surveillance automatique · 10 s</span></footer></main>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#111214;color:#eceef1}
+*{box-sizing:border-box}body{margin:0;background:#111214;color:#eceef1;font-size:13px}
+header{height:66px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292b30;background:#151619;position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:720;letter-spacing:.055em}.brand small{font-size:10px;color:#777d87;font-weight:550;letter-spacing:.12em;margin-left:5px}
+.cat{width:29px;height:29px;display:block}.toolbar{display:flex;align-items:center;gap:12px}.live{display:flex;align-items:center;gap:7px;color:#9da3ad;font-size:11px}.pulse{width:7px;height:7px;background:#78c99a;border-radius:50%;box-shadow:0 0 0 4px #78c99a1c}
+select{appearance:none;background:#202227;color:#e5e7eb;border:1px solid #35383f;border-radius:7px;padding:8px 29px 8px 11px;font:inherit;font-size:12px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='m2 3.5 3 3 3-3' fill='none' stroke='%239da3ad' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+main{width:min(1120px,100%);margin:0 auto;padding:38px 26px 56px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:25px}h1{font-size:23px;letter-spacing:-.035em;font-weight:650;margin:0}.subtitle{margin-top:7px;color:#858b95;font-size:12px}.updated{color:#858b95;font-size:11px;white-space:nowrap}
+.section{margin:0 0 17px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px}.section-title{font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.13em;color:#858b95}
+.panel{border:1px solid #2d3036;background:#181a1e;border-radius:12px;padding:19px}
+.status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.status{border:1px solid #30333a;background:#1e2025;border-radius:9px;padding:14px;min-width:0}.status-label{font-size:11px;color:#8e949e;margin-bottom:11px}.status-value{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:620}.dot{width:7px;height:7px;border-radius:50%;background:#777;flex:none}.ok .dot{background:#75c797;box-shadow:0 0 0 3px #75c79718}.bad .dot{background:#e07b7b}.warn .dot{background:#d7b36d}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:15px}.meta{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #2c2f35;font-size:11px}.meta span{color:#858b95}.meta strong{text-align:right;font-weight:550;overflow-wrap:anywhere}
+.hardware-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hardware{border:1px solid #30333a;background:#1e2025;border-radius:10px;padding:16px;min-width:0}.hardware-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.hardware h2{font-size:12px;font-weight:650;margin:0}.hw-icon{width:27px;height:27px;border:1px solid #363a42;background:#25282e;border-radius:7px;display:grid;place-items:center;color:#b4bac4;font-size:12px}.hw-name{font-size:12px;color:#e2e5e9;line-height:1.5;overflow-wrap:anywhere;min-height:18px;margin-bottom:10px}
+.metric{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:11px}.metric span{color:#8e949e}.metric strong{font-weight:550;color:#dfe2e7;text-align:right}.meter{height:4px;background:#34373e;border-radius:8px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;width:0;background:#a6adb9;border-radius:8px;transition:width .25s ease}
+.gpu-item+.gpu-item{border-top:1px solid #30333a;margin-top:10px;padding-top:10px}.empty{font-size:11px;color:#9298a2;line-height:1.6}.system-row{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:15px}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:19px;color:#717782;font-size:10px}
+@media(max-width:720px){.status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-head{align-items:flex-start;flex-direction:column}.updated{white-space:normal}}
+@media(max-width:520px){main{padding:27px 15px 40px}.hardware-grid,.meta-grid,.system-row{grid-template-columns:1fr}.foot{flex-direction:column}.live{display:none}}
+</style></head>
+<body>
+<header>
+ <div class="brand">
+  <svg class="cat" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Checo cat logo">
+   <path d="M8 13.2 7.1 5.2l7 4.1c1.3-.3 2.7-.3 4 0l6.8-4.1-.7 8.1c1.1 1.6 1.7 3.4 1.7 5.3 0 5.4-4.1 9.2-10 9.2S6 23.9 6 18.5c0-1.9.7-3.8 2-5.3Z" stroke="#F3F4F6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M11.5 17h.1m8.8 0h.1M13 21c1.8 1.3 4.2 1.3 6 0" stroke="#F3F4F6" stroke-width="1.7" stroke-linecap="round"/>
+   <path d="M16 18.2v1" stroke="#F3F4F6" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <span>CHECO<small>SERVER</small></span>
+ </div>
+ <div class="toolbar"><div class="live"><i class="pulse"></i><span id="live-label">Live monitoring</span></div>
+  <select id="language" aria-label="Language"><option value="en">English</option><option value="fr">Français</option></select>
+ </div>
+</header>
+<main>
+ <div class="page-head"><div><h1 data-i18n="welcome">Welcome to Checo</h1><div class="subtitle" data-i18n="subtitle">Server instance · System dashboard</div></div><div class="updated" id="updated">Connecting to server…</div></div>
+ <section class="section panel">
+  <div class="section-head"><p class="section-title" data-i18n="system_status">System status</p></div>
+  <div class="status-grid">
+   <div class="status ok" id="interface"><div class="status-label" data-i18n="browser">Browser interface</div><div class="status-value"><i class="dot"></i><b data-i18n="loaded">Loaded</b></div></div>
+   <div class="status warn" id="backend"><div class="status-label" data-i18n="backend">Backend / API</div><div class="status-value"><i class="dot"></i><b data-i18n="checking">Checking…</b></div></div>
+   <div class="status warn" id="installation"><div class="status-label" data-i18n="installation">Installation</div><div class="status-value"><i class="dot"></i><b data-i18n="checking">Checking…</b></div></div>
+   <div class="status warn" id="network"><div class="status-label" data-i18n="network">Server network</div><div class="status-value"><i class="dot"></i><b data-i18n="checking">Checking…</b></div></div>
+  </div>
+  <div class="meta-grid"><div><div class="meta"><span data-i18n="version">Version</span><strong id="version">—</strong></div><div class="meta"><span data-i18n="port">Listening port</span><strong id="port">—</strong></div></div>
+  <div><div class="meta"><span data-i18n="ip_addresses">Detected IP address(es)</span><strong id="addresses">—</strong></div><div class="meta"><span data-i18n="uptime">Machine uptime</span><strong id="uptime">—</strong></div></div></div>
+ </section>
+ <section class="section panel">
+  <div class="section-head"><p class="section-title" data-i18n="hardware_title">Hardware & resources available for AI</p><span class="muted" id="sampling-label"></span></div>
+  <div class="hardware-grid">
+   <div class="hardware"><div class="hardware-top"><h2 data-i18n="cpu">Processor (CPU)</h2><span class="hw-icon">⌁</span></div><div class="hw-name" id="cpu-name">Detecting…</div><div class="metric"><span data-i18n="cores">Physical / logical cores</span><strong id="cpu-cores">—</strong></div><div class="metric"><span data-i18n="frequency">Current frequency</span><strong id="cpu-frequency">—</strong></div><div class="metric"><span data-i18n="usage">Usage</span><strong id="cpu-usage">—</strong></div><div class="meter"><i id="cpu-bar"></i></div></div>
+   <div class="hardware"><div class="hardware-top"><h2 data-i18n="ram">System memory (RAM)</h2><span class="hw-icon">▤</span></div><div class="hw-name" id="ram-total">Detecting…</div><div class="metric"><span data-i18n="available">Available</span><strong id="ram-available">—</strong></div><div class="metric"><span data-i18n="used">Used</span><strong id="ram-used">—</strong></div><div class="metric"><span data-i18n="usage">Usage</span><strong id="ram-usage">—</strong></div><div class="meter"><i id="ram-bar"></i></div></div>
+   <div class="hardware"><div class="hardware-top"><h2 data-i18n="gpu">Graphics card (GPU)</h2><span class="hw-icon">▧</span></div><div id="gpu-list" class="empty">Detecting…</div></div>
+   <div class="hardware"><div class="hardware-top"><h2 data-i18n="storage">Storage</h2><span class="hw-icon">▱</span></div><div class="hw-name" id="disk-total">Detecting…</div><div class="metric"><span data-i18n="free_space">Free space</span><strong id="disk-free">—</strong></div><div class="metric"><span data-i18n="used_space">Used space</span><strong id="disk-used">—</strong></div><div class="metric"><span data-i18n="usage">Usage</span><strong id="disk-usage">—</strong></div><div class="meter"><i id="disk-bar"></i></div></div>
+  </div>
+  <div class="system-row"><div class="meta"><span data-i18n="operating_system">Operating system</span><strong id="os">—</strong></div><div class="meta"><span data-i18n="architecture">Architecture</span><strong id="architecture">—</strong></div></div>
+ </section>
+ <footer><span>Checo Server · v0.1.3</span><span id="refresh-note">Live resource monitoring · 1 s</span></footer>
+</main>
 <script>
 const $=id=>document.getElementById(id);
+const messages={
+ en:{welcome:"Welcome to Checo",subtitle:"Server instance · System dashboard",system_status:"System status",browser:"Browser interface",loaded:"Loaded",backend:"Backend / API",checking:"Checking…",installation:"Installation",network:"Server network",version:"Version",port:"Listening port",ip_addresses:"Detected IP address(es)",uptime:"Machine uptime",hardware_title:"Hardware & resources available for AI",cpu:"Processor (CPU)",cores:"Physical / logical cores",frequency:"Current frequency",usage:"Usage",ram:"System memory (RAM)",available:"Available",used:"Used",gpu:"Graphics card (GPU)",storage:"Storage",free_space:"Free space",used_space:"Used space",operating_system:"Operating system",architecture:"Architecture",live:"Live monitoring",connecting:"Connecting to server…",updated:"Updated at",backend_ok:"Accessible",backend_bad:"Unavailable",installed:"Installed",not_installed:"Not installed",network_ok:"Available",network_bad:"Check required",no_ip:"No IP detected",unavailable:"Unavailable",detecting:"Detecting…",gpu_missing:"No dedicated GPU detected or details unavailable. A virtual machine may not expose the physical GPU to Debian.",gpu_vram:"VRAM / load unavailable",gpu_vram_label:"VRAM",gpu_load:"GPU",source:"Source",refresh:"Live resource monitoring · 1 s",lost:"Backend unavailable",physical:"Physical / logical cores"},
+ fr:{welcome:"Bienvenue sur Checo",subtitle:"Instance serveur · Tableau de bord système",system_status:"État du système",browser:"Interface navigateur",loaded:"Chargée",backend:"Backend / API",checking:"Vérification…",installation:"Installation",network:"Réseau serveur",version:"Version",port:"Port d'écoute",ip_addresses:"Adresse(s) IP détectée(s)",uptime:"Temps de fonctionnement machine",hardware_title:"Matériel et ressources disponibles pour l'IA",cpu:"Processeur (CPU)",cores:"Cœurs physiques / logiques",frequency:"Fréquence actuelle",usage:"Utilisation",ram:"Mémoire vive (RAM)",available:"Disponible",used:"Utilisée",gpu:"Carte graphique (GPU)",storage:"Stockage",free_space:"Espace libre",used_space:"Espace utilisé",operating_system:"Système d'exploitation",architecture:"Architecture",live:"Surveillance en direct",connecting:"Connexion au serveur…",updated:"Mis à jour à",backend_ok:"Accessible",backend_bad:"Inaccessible",installed:"Installé",not_installed:"Non installé",network_ok:"Disponible",network_bad:"À vérifier",no_ip:"Aucune IP détectée",unavailable:"Indisponible",detecting:"Détection…",gpu_missing:"Aucun GPU dédié détecté ou informations indisponibles. Une machine virtuelle peut ne pas exposer le GPU physique à Debian.",gpu_vram:"VRAM / charge indisponibles",gpu_vram_label:"VRAM",gpu_load:"GPU",source:"Source",refresh:"Surveillance des ressources · 1 s",lost:"Backend indisponible",physical:"Cœurs physiques / logiques"}
+};
+let lang=localStorage.getItem("checo-language")||"en";
+function t(key){return messages[lang][key]||key}
+function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});$("live-label").textContent=t("live");$("refresh-note").textContent=t("refresh");$("language").value=lang}
+$("language").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("checo-language",lang);applyLanguage();if(lastData)render(lastData)});
 function state(id,cls,text){const e=$(id);e.className="status "+cls;e.querySelector("b").textContent=text}
-function bytes(n){if(n==null)return"Indisponible";let u=["o","Ko","Mo","Go","To"],i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]}
-function dur(s){if(s==null)return"Indisponible";return `${Math.floor(s/86400)} j ${Math.floor(s%86400/3600)} h ${Math.floor(s%3600/60)} min`}
+function bytes(n){if(n==null)return t("unavailable");let u=lang==="fr"?["o","Ko","Mo","Go","To"]:["B","KB","MB","GB","TB"],i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]}
+function dur(s){if(s==null)return t("unavailable");let d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return lang==="fr"?`${d} j ${h} h ${m} min`:`${d} d ${h} h ${m} min`}
 function val(id,v){$(id).textContent=v}
 function bar(id,v){$(id).style.width=Math.max(0,Math.min(100,Number(v)||0))+"%"}
-async function refresh(){try{const r=await fetch("/api/status",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();
-state("backend","ok","Accessible");state("installation",d.installation?"ok":"bad",d.installation?"Installé":"Marqueur absent");
-const net=d.network_addresses?.length>0;state("network",net?"ok":"warn",net?"Disponible":"À vérifier");
-val("version",d.version);val("port",d.port);val("addresses",net?d.network_addresses.join(", "):"Aucune IP détectée");val("uptime",dur(d.uptime_seconds));val("os",d.platform);val("architecture",d.architecture);
-const c=d.cpu||{};val("cpu-name",c.model||"Modèle non identifié");val("cpu-cores",`${c.physical_cores??"—"} / ${c.logical_cores??"—"}`);val("cpu-frequency",c.frequency_mhz==null?"Indisponible":c.frequency_mhz+" MHz");val("cpu-usage",(c.usage_percent??0)+"%");bar("cpu-bar",c.usage_percent);
-const m=d.memory||{};val("ram-total",bytes(m.total_bytes));val("ram-available",bytes(m.available_bytes));val("ram-used",bytes(m.used_bytes));val("ram-usage",(m.usage_percent??0)+"%");bar("ram-bar",m.usage_percent);
-const gpu=d.gpus||[];const list=$("gpu-list");list.replaceChildren();if(!gpu.length){list.textContent="Aucun GPU dédié détecté ou informations indisponibles. Une VM peut ne pas exposer le GPU physique à Debian.";list.className="empty"}else{gpu.forEach(g=>{const box=document.createElement("div");box.className="hardware-name";const name=document.createElement("div");name.textContent=g.name;box.append(name);const info=document.createElement("div");info.className="muted";info.textContent=g.vram_total_mb==null?`VRAM / charge indisponibles · ${g.source}`:`${g.vendor} · VRAM ${g.vram_used_mb} / ${g.vram_total_mb} Mo · GPU ${g.usage_percent}%`;box.append(info);list.append(box)})}
-const s=d.storage||{};val("disk-total",bytes(s.total_bytes));val("disk-free",bytes(s.free_bytes));val("disk-used",bytes(s.used_bytes));val("disk-usage",(s.usage_percent??0)+"%");bar("disk-bar",s.usage_percent);
-$("updated").textContent="Mis à jour à "+new Date().toLocaleTimeString("fr-FR");
-}catch(e){state("backend","bad","Inaccessible");state("installation","warn","Non vérifiable");state("network","bad","Communication perdue");$("updated").textContent="Backend indisponible · "+new Date().toLocaleTimeString("fr-FR")}}
-refresh();setInterval(refresh,10000);
+let lastData=null;
+function render(d){lastData=d;state("backend","ok",t("backend_ok"));state("installation",d.installation?"ok":"bad",d.installation?t("installed"):t("not_installed"));
+const net=d.network_addresses?.length>0;state("network",net?"ok":"warn",net?t("network_ok"):t("network_bad"));
+val("version",d.version);val("port",d.port);val("addresses",net?d.network_addresses.join(", "):t("no_ip"));val("uptime",dur(d.uptime_seconds));val("os",d.platform);val("architecture",d.architecture);
+const c=d.cpu||{};val("cpu-name",c.model||t("unavailable"));val("cpu-cores",`${c.physical_cores??"—"} / ${c.logical_cores??"—"}`);val("cpu-frequency",c.frequency_mhz==null?t("unavailable"):c.frequency_mhz+" MHz");val("cpu-usage",(c.usage_percent??0).toFixed(1)+"%");bar("cpu-bar",c.usage_percent);
+const m=d.memory||{};val("ram-total",bytes(m.total_bytes));val("ram-available",bytes(m.available_bytes));val("ram-used",bytes(m.used_bytes));val("ram-usage",(m.usage_percent??0).toFixed(1)+"%");bar("ram-bar",m.usage_percent);
+const gpu=d.gpus||[],list=$("gpu-list");list.replaceChildren();if(!gpu.length){list.textContent=t("gpu_missing");list.className="empty"}else{gpu.forEach(g=>{const box=document.createElement("div");box.className="gpu-item";const name=document.createElement("div");name.className="hw-name";name.textContent=g.name;box.append(name);const info=document.createElement("div");info.className="empty";info.textContent=g.vram_total_mb==null?`${t("gpu_vram")} · ${g.source}`:`${g.vendor} · ${t("gpu_vram_label")} ${g.vram_used_mb} / ${g.vram_total_mb} MB · ${t("gpu_load")} ${g.usage_percent}%`;box.append(info);list.append(box)})}
+const s=d.storage||{};val("disk-total",bytes(s.total_bytes));val("disk-free",bytes(s.free_bytes));val("disk-used",bytes(s.used_bytes));val("disk-usage",(s.usage_percent??0).toFixed(1)+"%");bar("disk-bar",s.usage_percent);
+$("updated").textContent=t("updated")+" "+new Date().toLocaleTimeString(lang==="fr"?"fr-FR":"en-GB");
+}
+async function refresh(){try{const r=await fetch("/api/status",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);render(await r.json())}
+catch(e){state("backend","bad",t("backend_bad"));state("installation","warn",t("unavailable"));state("network","bad",t("lost"));$("updated").textContent=t("lost")+" · "+new Date().toLocaleTimeString(lang==="fr"?"fr-FR":"en-GB")}}
+applyLanguage();refresh();setInterval(refresh,1000);
 </script></body></html>

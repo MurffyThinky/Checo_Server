@@ -8,9 +8,12 @@ from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).resolve().parent
 MARKER = Path(os.getenv("CHECO_INSTALL_MARKER", "/var/lib/checo/installed"))
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 app = FastAPI(title="Checo Server", version=VERSION)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+
+# Initialise le compteur CPU non bloquant ; les appels suivants mesurent depuis ce point.
+psutil.cpu_percent(interval=None)
 
 def network_addresses():
     result = set()
@@ -32,7 +35,7 @@ def cpu_info():
     freq = psutil.cpu_freq()
     return {"model": model, "physical_cores": psutil.cpu_count(logical=False) or 0,
             "logical_cores": psutil.cpu_count(logical=True) or 0,
-            "usage_percent": psutil.cpu_percent(interval=0.15),
+            "usage_percent": psutil.cpu_percent(interval=None),
             "frequency_mhz": round(freq.current) if freq else None}
 
 def gpu_info():
